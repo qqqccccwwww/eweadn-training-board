@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客服培训业务台 · 新人上手 / 质检专项 / 新品上线</title>
+<style>
+:root{
+  --bg:#0c0e12; --bg2:#141820; --card:#151a23; --card2:#1a2029;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --txt:#eef1f6; --mut:#98a1b0; --dim:#6f7889;
+  --or:#ff5019; --or2:#ff6a33; --grad:linear-gradient(135deg,#ff6a33,#ff5019);
+  --ok:#3ecf8e; --warn:#ffbe3d; --bad:#ff5a5a; --blue:#5aa9ff;
+  --r18:18px; --r14:14px; --r10:10px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:700}
+
+/* ===== 顶栏 ===== */
+.nav{position:sticky;top:0;z-index:60;height:52px;display:flex;align-items:center;gap:18px;
+  padding:0 22px;background:rgba(12,14,18,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--grad);display:grid;place-items:center;
+  font-style:normal;font-size:11px;color:#fff;font-weight:800}
+.brand b{font-size:13.5px;display:block}
+.brand span{font-size:9.5px;color:var(--dim);letter-spacing:1.3px;display:block;margin-top:-2px}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tab{height:32px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;
+  color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s var(--ease);white-space:nowrap}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tab.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px -8px rgba(255,80,25,.9)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim)}
+
+/* ===== 筛选条 ===== */
+.filters{position:sticky;top:52px;z-index:55;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:11px 22px;background:rgba(16,19,25,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.filters .lab{font-size:11px;color:var(--dim);white-space:nowrap}
+.fld{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:#10141b;color:var(--txt);
+  font-size:12px;outline:none;transition:border-color .2s var(--ease)}
+.fld:focus{border-color:rgba(255,80,25,.6)}
+.fld.sel{min-width:126px;max-width:210px}
+.fld.dt{width:136px;color-scheme:dark}
+.fld.kw{min-width:190px;flex:1;max-width:300px}
+.btn{height:32px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+  color:var(--txt);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s var(--ease)}
+.btn:hover{border-color:rgba(255,80,25,.45);color:#ffb097}
+.btn.pri{background:var(--grad);border:none;color:#fff}
+.btn.pri:hover{transform:translateY(-1px);color:#fff}
+.filters .cnt{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.filters .cnt b{color:var(--or2)}
+
+/* ===== 容器 ===== */
+.wrap{max-width:1560px;margin:0 auto;padding:18px 22px 70px}
+.view{display:none}
+.view.on{display:block}
+.hd{display:flex;align-items:flex-end;gap:14px;margin:4px 0 14px;flex-wrap:wrap}
+.hd h1{font-size:23px;letter-spacing:-.3px}
+.hd h1 em{font-style:normal;color:var(--or)}
+.hd p{margin:0;color:var(--mut);font-size:12px;max-width:820px}
+.sec{margin:16px 0 0}
+.sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.sec-h h2{font-size:14.5px}
+.sec-h .tag{font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.sec-h .sp{margin-left:auto;font-size:11px;color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r18);padding:14px 16px;
+  transition:border-color .25s var(--ease)}
+.card:hover{border-color:rgba(255,80,25,.28)}
+.grid{display:grid;gap:12px}
+.g-kpi{grid-template-columns:repeat(auto-fit,minmax(146px,1fr))}
+.g-2{grid-template-columns:1fr 1fr}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-day{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media(max-width:1180px){.g-2,.g-3{grid-template-columns:1fr}}
+
+.kpi .k{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:25px;font-weight:800;letter-spacing:-.6px;margin-top:5px;line-height:1.1}
+.kpi .v small{font-size:12px;font-weight:600;color:var(--mut);margin-left:3px}
+.kpi .s{font-size:10.5px;color:var(--dim);margin-top:3px}
+.kpi .v.or{color:var(--or2)} .kpi .v.ok{color:var(--ok)} .kpi .v.bad{color:var(--bad)} .kpi .v.warn{color:var(--warn)}
+
+.twrap{border:1px solid var(--line);border-radius:var(--r14);overflow:auto;max-height:520px;background:#12161e}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+.tbl thead th{position:sticky;top:0;z-index:2;background:#171d26;color:var(--mut);font-weight:600;text-align:left;
+  padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
+.tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:middle}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.03)}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .name{font-weight:600;white-space:nowrap}
+.tbl .muted{color:var(--dim)}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid transparent}
+.p-ok{background:rgba(62,207,142,.14);color:#5fe0a6;border-color:rgba(62,207,142,.3)}
+.p-bad{background:rgba(255,90,90,.14);color:#ff8080;border-color:rgba(255,90,90,.3)}
+.p-warn{background:rgba(255,190,61,.14);color:#ffce6b;border-color:rgba(255,190,61,.3)}
+.p-mut{background:rgba(255,255,255,.06);color:var(--mut);border-color:var(--line)}
+.p-or{background:rgba(255,80,25,.14);color:#ff8b60;border-color:rgba(255,80,25,.32)}
+.p-blue{background:rgba(90,169,255,.14);color:#8ec3ff;border-color:rgba(90,169,255,.3)}
+
+.bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width .5s var(--ease)}
+.bar.mini{height:5px}
+.bar.ok>i{background:linear-gradient(135deg,#46d69a,#2fb47c)}
+.bar.warn>i{background:linear-gradient(135deg,#ffce6b,#f2a71b)}
+.bar.bad>i{background:linear-gradient(135deg,#ff7a7a,#e04545)}
+.rowbar{display:grid;grid-template-columns:150px 1fr 88px;gap:9px;align-items:center;margin:6px 0;font-size:11.5px}
+.rowbar .lb{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowbar .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt)}
+
+.nb{display:flex;flex-direction:column;gap:8px}
+.nb-h{display:flex;align-items:center;gap:8px}
+.nb-h .nm{font-weight:700;font-size:13.5px}
+.nb-h .nk{font-size:11px;color:var(--dim)}
+.nb-h .st{margin-left:auto}
+.nb-b{display:grid;gap:5px}
+.nb-b .line{display:grid;grid-template-columns:64px 1fr 48px;gap:8px;align-items:center;font-size:11px;color:var(--mut)}
+.nb-b .line b{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:600}
+
+.tip{display:flex;gap:9px;align-items:flex-start;border-radius:var(--r14);padding:10px 13px;font-size:11.5px;
+  border:1px solid rgba(90,169,255,.28);background:rgba(90,169,255,.07);color:#a9cdf7}
+.tip.warn{border-color:rgba(255,190,61,.3);background:rgba(255,190,61,.06);color:#e5c98a}
+.tip.bad{border-color:rgba(255,90,90,.3);background:rgba(255,90,90,.07);color:#ffb3b3}
+.tip.ok{border-color:rgba(62,207,142,.3);background:rgba(62,207,142,.06);color:#9fe6c4}
+.tip b{color:#fff}
+.tip .mini-btn{margin-left:8px}
+
+.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px;align-items:end}
+.entry .fi label{display:block;font-size:10.5px;color:var(--dim);margin-bottom:3px}
+.entry input,.entry select{width:100%;height:31px;padding:0 9px;border-radius:8px;border:1px solid var(--line2);
+  background:#10141b;color:var(--txt);font-size:12px;outline:none}
+.entry input:focus,.entry select:focus{border-color:rgba(255,80,25,.6)}
+.mini-btn{height:24px;padding:0 8px;border-radius:7px;font-size:11px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;transition:all .2s var(--ease);white-space:nowrap}
+.mini-btn:hover{color:#ffb097;border-color:rgba(255,80,25,.45)}
+.mini-btn.pri{background:var(--grad);border:none;color:#fff}
+.mini-btn.done{color:var(--ok);border-color:rgba(62,207,142,.4)}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:var(--dim)}
+.cellin{width:100%;height:26px;padding:0 6px;border-radius:6px;border:1px solid rgba(255,80,25,.5);
+  background:#0f131a;color:var(--txt);font-size:11.5px;outline:none}
+.cellin.n{width:62px}
+
+.daycard{background:var(--card2);border:1px solid var(--line);border-radius:var(--r14);padding:12px 14px}
+.daycard .dh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.daycard .dh b{font-size:13px}
+.daycard .dh .mod{font-size:10.5px;color:var(--or2);border:1px solid rgba(255,80,25,.3);border-radius:999px;padding:1px 7px}
+.daycard .cur{margin:9px 0 0;padding:9px 0 0;border-top:1px dashed rgba(255,255,255,.09)}
+.daycard .ct{font-size:12px;font-weight:600;color:#fff}
+.daycard ul{margin:4px 0 0;padding-left:16px;color:var(--mut);font-size:11.5px;line-height:1.7}
+.daycard .docs{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.daycard .docs span{font-size:10px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--dim)}
+.daycard .dur{font-size:10.5px;color:var(--dim)}
+
+.chart{width:100%;height:190px;display:block}
+.chart .ax{stroke:rgba(255,255,255,.1);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--or);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{opacity:.32}
+.chart .pt{fill:#fff;stroke:var(--or);stroke-width:2}
+.chart text{fill:#8b95a5;font-size:9.5px}
+.legend{display:flex;gap:14px;font-size:10.5px;color:var(--dim);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+
+.dl{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:8px;font-size:11.5px;
+  font-weight:600;background:var(--grad);color:#fff;border:none;cursor:pointer}
+.dl:hover{transform:translateY(-1px)}
+.dl[disabled],.dl.off{background:rgba(255,255,255,.06);color:var(--dim);cursor:not-allowed;transform:none}
+.kbrow{display:grid;grid-template-columns:1.4fr .8fr .5fr .5fr .9fr 1.2fr;gap:10px;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.kbrow.h{color:var(--mut);font-size:11px;border-bottom-color:var(--line)}
+.fmeta{font-size:10.5px;color:var(--dim);margin-top:2px}
+.empty{padding:24px;text-align:center;color:var(--dim);font-size:12px}
+.empty b{display:block;color:var(--txt);font-size:13px;margin-bottom:5px}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:10.5px;line-height:1.9}
+footer b{color:var(--mut)}
+.srcline{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.srcline span{font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--dim)}
+
+details.note{border:1px solid var(--line);border-radius:var(--r14);padding:9px 12px;background:#12161e;
+  font-size:11.5px;color:var(--mut);margin-top:10px}
+details.note summary{cursor:pointer;color:var(--or2);font-weight:600}
+details.note p{margin:7px 0 0;line-height:1.75}
+details.note code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#ffd98a;font-size:11px}
+
+.daybtns{display:flex;gap:6px;flex-wrap:wrap}
+.daybtn{height:26px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+  color:var(--mut);font-size:11.5px;cursor:pointer}
+.daybtn.on{background:var(--grad);color:#fff;border:none}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,18px);z-index:200;background:#1c2331;
+  border:1px solid var(--line2);border-radius:12px;padding:10px 18px;font-size:12.5px;color:#fff;opacity:0;
+  transition:all .28s var(--ease);pointer-events:none;box-shadow:0 12px 30px -12px #000;max-width:70vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:85;display:none}
+.mask.on{display:block}
+.drawer{position:fixed;top:0;right:0;width:420px;max-width:94vw;height:100%;z-index:90;background:#12161e;
+  border-left:1px solid var(--line2);transform:translateX(101%);transition:transform .3s var(--ease);
+  padding:16px 18px;overflow:auto}
+.drawer.on{transform:none}
+.drawer h3{font-size:14px;margin-bottom:3px}
+.drawer .sub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.drawer .fi{margin-bottom:9px}
+.drawer .fi label{display:block;font-size:10.5px;color:var(--dim);margin-bottom:3px}
+.drawer input{width:100%;height:31px;padding:0 9px;border-radius:8px;border:1px solid var(--line2);
+  background:#0f131a;color:var(--txt);font-size:12px;outline:none}
+.drawer .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.drawer .stat{font-size:11.5px;color:var(--mut);line-height:1.9;margin-top:10px;
+  border-top:1px dashed rgba(255,255,255,.1);padding-top:10px}
+.drawer .stat b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="brand"><i>EW</i><div><b>客服培训业务台</b><span>EWEADN · TRAINING OPS</span></div></div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-act="tab" data-tab="rookie">新人上手</button>
+    <button class="tab" data-act="tab" data-tab="qc">岗中赋能 · 质检专项</button>
+    <button class="tab" data-act="tab" data-tab="prod">新品上线</button>
+    <button class="tab" data-act="tab" data-tab="lib">资料库</button>
+  </div>
+  <div class="nav-r">
+    <span id="badge" class="pill p-mut">本地存储</span>
+    <button class="btn" data-act="open-drawer">数据与同步</button>
+  </div>
+</div>
+<div class="filters">
+  <span class="lab">板块</span>
+  <select class="fld sel" id="f-tab">
+    <option value="rookie">新人上手</option>
+    <option value="qc">岗中赋能 · 质检专项</option>
+    <option value="prod">新品上线</option>
+    <option value="lib">资料库</option>
+  </select>
+  <span class="lab" id="lb-person">人员</span>
+  <select class="fld sel" id="f-person"></select>
+  <span class="lab">时间</span>
+  <input class="fld dt" type="date" id="f-from" title="起始日期">
+  <input class="fld dt" type="date" id="f-to" title="结束日期">
+  <input class="fld kw" type="search" id="f-kw" placeholder="关键词：姓名 / 花名 / 店铺 / 扣分点 / 型号">
+  <button class="btn" data-act="reset">重置</button>
+  <span class="cnt" id="f-cnt"></span>
+</div>
+<div class="wrap">
+  <section class="view on" id="v-rookie"></section>
+  <section class="view" id="v-qc"></section>
+  <section class="view" id="v-prod"></section>
+  <section class="view" id="v-lib"></section>
+  <footer id="foot"></footer>
+</div>
+<div class="mask" id="mask" data-act="close-drawer"></div>
+<aside class="drawer" id="drawer">
+  <h3>数据与同步</h3>
+  <div class="sub">录入先写本机浏览器；填入同一组 Supabase 配置后，换设备也能看到同一份录入。</div>
+  <div class="fi"><label>Supabase 项目地址（https://xxx.supabase.co）</label><input id="c-url" placeholder="https://xxxx.supabase.co"></div>
+  <div class="fi"><label>anon public key</label><input id="c-key" placeholder="eyJhbGciOi..."></div>
+  <div class="row">
+    <button class="btn pri" data-act="save-cfg">保存配置</button>
+    <button class="btn" data-act="push">推送到云端</button>
+    <button class="btn" data-act="pull">从云端拉取</button>
+  </div>
+  <div class="stat" id="sync-stat"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" data-act="export-all">导出花名册 CSV</button>
+    <button class="btn" data-act="export-daily">导出每日记录 CSV</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" data-act="export-exam">导出成绩 CSV</button>
+    <button class="btn" data-act="export-prod">导出新品 CSV</button>
+  </div>
+  <div class="stat" id="sync-note"></div>
+</aside>
+<script>window.__PAYLOAD__={"meta":{"generated":"2026-12-29 13:38","base_date":"2026-12-26","qc_range":["2026-12-02","2026-12-26"],"sources":[{"file":"花名册.csv","rows":67,"cols":6,"bytes":2461},{"file":"新人培养.csv","rows":13,"cols":11,"bytes":987},{"file":"质检闭环.csv","rows":1434,"cols":12,"bytes":543436},{"file":"质检标准.csv","rows":30,"cols":5,"bytes":11619},{"file":"指标追踪.csv","rows":12,"cols":13,"bytes":1581},{"file":"新品赋能.csv","rows":2,"cols":10,"bytes":309},{"file":"月度计划.csv","rows":24,"cols":10,"bytes":3741},{"file":"季度作战.csv","rows":12,"cols":9,"bytes":3308},{"file":"周更记录.csv","rows":2,"cols":6,"bytes":270},{"file":"课件库.csv","rows":13,"cols":11,"bytes":4045},{"file":"课件资产.csv","rows":3,"cols":9,"bytes":433}],"plan_src":{"kb_event_id":107,"kb_name":"岗前培训计划课表","file":"岗前培训计划课表.docx","file_id":74049,"path":"岗前培训计划课表.docx","days_total":5,"duration_note":"原件按「第一天～第五天」组织，未标注每节课时长"}},"plan":[{"day":1,"title":"第一天","module":"产品基础","courses":[{"no":"1","title":"鼠标和键盘 耳机的基础概念","points":["键盘原理解析（轴体、配列、结构）","鼠标原理解析（传感器、回报率、DPI）","硬核科普：键鼠是怎么工作的、8K 回报率是否有意义、高端主板为何保留 PS2 接口","键盘入坑指南：常见键盘配列、常见键盘结构","鼠标入坑指南：参数含义与选购逻辑","国产电竞鼠标崛起与 GPW 对比","前行者键盘、前行者鼠标产品线介绍","X87V2、ES68 磁轴、S9 V2 开箱评测拆解"],"docs":["《键鼠知识培训.pptx》（钉钉文档）"]},{"no":"2","title":"产品知识库的检索与查找","points":["课程目标 1：能条理清晰地讲出键鼠分别有什么类型、不同类型的核心区别与关键性能卖点","课程目标 2：知识库是重要工具，需熟知每个版面有什么内容","练习载体：敏涛产品资料表（金山文档）"],"docs":["敏涛产品资料表（金山文档）"]}]},{"day":2,"title":"第二天","module":"工作台与工具","courses":[{"no":"1","title":"接线工作台使用","points":["接线工作台的操作上手","工作台使用规范与注意事项"],"docs":["《如何快速上手工作台.pptx》（钉钉文档）"]},{"no":"2","title":"常用网站","points":["拆包监控（新）：敏涛客服账号","驱动官网、维修拆包表、敏涛产品资料表","拒收+配件未发表、键帽价格表","维修视频网页（客服账号）","仓库维修件查看：飞牛 → 文件管理 → 他人共享 → xunzeda 共享，右上角输入单号查看/下载","B 站产品视频、客服绩效数据登记表"],"docs":[]},{"no":"3","title":"驱动教程","points":["前行者鼠标驱动","EXX alpha87 驱动教程","e-hub 3.0：AI 灯效功能使用","e-hub 3.0：自定义灯光与神光同步音乐律动","e-hub 3.0：TFT 屏幕版本键盘设置 Gif 灯效"],"docs":["《前行者E-hub3.0驱动全教程.pptx》（钉钉文档）"]}]},{"day":3,"title":"第三天","module":"协作与系统","courses":[{"no":"1","title":"群组交接","points":["群组功能汇总与交接流程","各群组用途与交接规范"],"docs":["《群组功能汇总.pptx》（钉钉文档）"]},{"no":"2","title":"erp 工具教学","points":["聚水潭 ERP 客户端操作","聚工单客户端操作"],"docs":["《聚水潭ERP与聚工单客户端综合培训.pptx》（钉钉文档）"]},{"no":"3","title":"聊天记录","points":["质检聊天记录回看（金山文档）","从真实会话中识别问题点"],"docs":["质检聊天记录（金山文档）"]}]},{"day":4,"title":"第四天","module":"售后与质检","courses":[{"no":"1","title":"售后规则","points":["售后规则条款学习","退换货、质保规则边界"],"docs":[]},{"no":"2","title":"常见售后 Q&A","points":["2.1 话术：常见故障排障问答、常见问题图文解决方式","处理流程：客服售后处理流程、产品售后基础排障培训","2.2 常见 e-hub 驱动 Q&A：用户常用软件驱动问题 Q&A（持续更新版）"],"docs":["《常见故障排障问答.txt》（钉钉文档）","《常见问题图文解决方式.rar》（钉钉文档）","《客服售后处理流程.pptx》（钉钉文档）","《产品售后基础排障培训.pptx》（钉钉文档）","《用户常用软件驱动问题Q&A-持续更新版.adoc》"]},{"no":"3","title":"质检评分","points":["质检评分标准逐项学习","扣分项与等级对应关系"],"docs":["《质检标准.xlsx》（钉钉文档）"]}]},{"day":5,"title":"第五天","module":"上线实操","courses":[{"no":"1","title":"开账号","points":["开平台账号 + 聚水潭 + 飞梭 + 乐言机器人账号"]},{"no":"2","title":"协助清分流 + 查看老人聊天记录","points":["协助清理分流","看线上聊天记录并用质检表标注问题点"]},{"no":"3","title":"复盘","points":["当日复盘","输入法自定义短语配置（搜狗）以便快速调用话术"]}],"note":"原件提示：3-4 天的时候可以先开账号，抽时间让大家去看线上的聊天记录，用质检表去看（消费者申请品退的，有我们标注的问题点）。"}],"roster":[{"name":"赵然","nick":"威龙","group":"售后","platform":"京东","outsource":"否","onboard":"是","hire":"2026-09-03","plan":1.0,"exam_raw":"1","sat":1.0,"qual":1.0,"done":100.0,"in_xp":true,"days":114},{"name":"熊静","nick":"茴香","group":"新人","platform":"天猫","outsource":"","onboard":"是","hire":"2026-09-03","plan":1.0,"exam_raw":"1","sat":1.0,"qual":0.958333333333333,"done":99.0,"in_xp":true,"days":114},{"name":"朱利琴","nick":"观禾","group":"售后","platform":"拼多多","outsource":"否","onboard":"是","hire":"2026-09-07","plan":1.0,"exam_raw":"1","sat":1.0,"qual":null,"done":100.0,"in_xp":true,"days":110},{"name":"付麒","nick":"白苏","group":"售后","platform":"抖音","outsource":"否","onboard":"是","hire":"2026-09-07","plan":1.0,"exam_raw":"1","sat":1.0,"qual":0.9,"done":97.5,"in_xp":true,"days":110},{"name":"黄强","nick":"望杉","group":"新人","platform":"天猫","outsource":"","onboard":"是","hire":"2026-09-07","plan":1.0,"exam_raw":"1","sat":1.0,"qual":0.903225806451613,"done":97.6,"in_xp":true,"days":110},{"name":"谭如媚","nick":"菖蒲","group":"新人","platform":"抖音","outsource":"","onboard":"是","hire":"2026-09-07","plan":1.0,"exam_raw":"1","sat":1.0,"qual":1.0,"done":100.0,"in_xp":true,"days":110},{"name":"卢陈洁","nick":"沐橙","group":"售后","platform":"拼多多","outsource":"否","onboard":"是","hire":"2026-09-10","plan":1.0,"exam_raw":"1","sat":1.0,"qual":null,"done":100.0,"in_xp":true,"days":107},{"name":"夏依","nick":"初一","group":"售后","platform":"京东","outsource":"否","onboard":"是","hire":"2026-09-10","plan":1.0,"exam_raw":"1","sat":1.0,"qual":1.0,"done":100.0,"in_xp":true,"days":107},{"name":"熊启乐","nick":"乐奕","group":"新人","platform":"抖音","outsource":"","onboard":"是","hire":"2026-09-10","plan":1.0,"exam_raw":"1","sat":1.0,"qual":1.0,"done":100.0,"in_xp":true,"days":107},{"name":"熊泽豪","nick":"晚戈","group":"售后","platform":"拼多多","outsource":"否","onboard":"是","hire":"2026-09-14","plan":1.0,"exam_raw":"1","sat":1.0,"qual":null,"done":100.0,"in_xp":true,"days":103},{"name":"彭鑫","nick":"忆星","group":"售后","platform":"拼多多","outsource":"否","onboard":"是","hire":"2026-09-17","plan":1.0,"exam_raw":"1","sat":1.0,"qual":null,"done":100.0,"in_xp":true,"days":100},{"name":"胡俗航","nick":"古月","group":"售后","platform":"抖音","outsource":"否","onboard":"是","hire":"2026-09-17","plan":1.0,"exam_raw":"1","sat":1.0,"qual":1.0,"done":100.0,"in_xp":true,"days":100},{"name":"彭鑫","nick":"小鑫","group":"售后","platform":"京东","outsource":"否","onboard":"是","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"梅杰","nick":"君屿","group":"新人","platform":"京东","outsource":"","onboard":"岗前流失","hire":"2026-09-21","plan":1.0,"exam_raw":"未完成岗前结业考","sat":null,"qual":null,"done":100.0,"in_xp":true,"days":96},{"name":"丁娉","nick":"蓝杏","group":"","platform":"","outsource":"","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"姜子豪","nick":"折风","group":"","platform":"","outsource":"","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"蔡雨萌","nick":"太白","group":"","platform":"","outsource":"","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"李文丽","nick":"丽丽","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"余欣丽","nick":"欣欣","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"汤国荣","nick":"汤圆","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"郭俊","nick":"俊俊","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"杨立宇","nick":"豪豪","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"曾帅","nick":"小帅","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"琚梦飞","nick":"梦梦","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"郭晓阳","nick":"小阳","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"周世妍","nick":"妍妍","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"彭文鑫","nick":"小鑫","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"谌聪","nick":"小聪","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"童靖雄","nick":"小道","group":"售后","platform":"拼多多","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"成锐鹏","nick":"成功","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"胡晶晶","nick":"泽兰","group":"售前","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"邓子妹","nick":"热麦","group":"售前","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"夏思思","nick":"青寻","group":"售前","platform":"抖音","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"","nick":"安然","group":"售前","platform":"抖音","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"涂嘉俊","nick":"渊渟","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"秦志杰","nick":"玉衡","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"计勇","nick":"红月","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"苏国琦","nick":"璞玉","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"林信斌","nick":"望舒","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"万聪颖","nick":"诗末","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"危青雲","nick":"文竹","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"孙梓璟","nick":"曼塔","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"李圆圆","nick":"书遥","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"魏思超","nick":"星眠","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"曾宪宏","nick":"寻谦","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"李鹏俊","nick":"超微","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"何嘉俊","nick":"嘉木","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"魏琪","nick":"扶桑","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"喻梓伟","nick":"景榆","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"吕姿","nick":"拾光","group":"售后","platform":"抖音","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"谭旭","nick":"小金/埃文","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"熊伟","nick":"浩克","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"余顺路","nick":"小七","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"项菲","nick":"小菲","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"范红霞","nick":"小芸/小雾","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"戴欢欢","nick":"圆圆/欢欢","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"涂军伟","nick":"湫湫/梅花","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"时晓轩","nick":"小樱","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"易罗兰","nick":"乐兮","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"温越金","nick":"可欣","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"宋剑文","nick":"小山","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"蔡新满","nick":"念禾","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"晏雄","nick":"柚木","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"彭嘉欣","nick":"欣欣","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"杨健","nick":"沐珩","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"曹祥","nick":"阿艺","group":"售后","platform":"京东","outsource":"是","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null},{"name":"张玖","nick":"科隆","group":"售后","platform":"京东","outsource":"否","onboard":"","hire":"","plan":null,"exam_raw":"","sat":null,"qual":null,"done":null,"in_xp":false,"days":null}],"qc":[["2026-12-02","魏琪","扶桑","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","魏思超","星眠","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-02","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","魏思超","星眠","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","魏琪","扶桑","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","胡俗航","古月","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-02","秦志杰","玉衡","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","魏思超","星眠","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","魏琪","扶桑","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","喻梓伟","景榆","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-02","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","危青雲","文竹","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","何嘉俊","嘉木","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","李圆圆","书遥","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-02","李圆圆","书遥","不合格","2026-W49","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-02","吕姿","拾光","不合格","2026-W49","备注不规范-15","前行者官方旗舰店","抖音",""],["2026-12-02","小乐","小乐","合格","2026-W49","结束语-5","exx电脑外设","抖音",""],["2026-12-02","魏琪","扶桑","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","涂嘉俊","渊渟","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","涂嘉俊","渊渟","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","魏思超","星眠","不合格","2026-W49","产品不了解-20","前行者键鼠旗舰店","抖音",""],["2026-12-02","魏思超","星眠","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-02","万聪颖","诗末","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","胡俗航","古月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","胡俗航","古月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","喻梓伟","景榆","不合格","2026-W49","慢响应-10、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-02","喻梓伟","景榆","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","吕姿","拾光","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","危青雲","文竹","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","何嘉俊","嘉木","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","何嘉俊","嘉木","不合格","2026-W49","备注不规范-15","前行者键鼠旗舰店","抖音",""],["2026-12-02","付麒","白苏","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-02","吕姿","拾光","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-02","时晓轩","unooo旗舰店小樱","不合格","2026-W49","慢响应-10、沟通能力-15","京东unooo旗舰店","京东",""],["2026-12-02","熊伟","敏涛数码专营店浩克","不合格","2026-W49","流程执行不规范-15","京东敏涛","京东",""],["2026-12-02","时晓轩","前行者官方旗舰小樱","优秀","2026-W49","","京东旗舰","京东",""],["2026-12-02","夏依","前行者初一","合格","2026-W49","欢迎语-5","京东自营","京东",""],["2026-12-02","时晓轩","前行者小樱","优秀","2026-W49","","京东自营","京东",""],["2026-12-02","蔡新满","前行者念禾","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-02","项菲","前行者小菲","优秀","2026-W49","","京东自营","京东",""],["2026-12-02","彭鑫","前行者小鑫","不合格","2026-W49","沟通能力-15","京东自营","京东",""],["2026-12-02","余顺路","前行者小七","合格","2026-W49","欢迎语-5、结束语-5","京东自营","京东",""],["2026-12-02","项菲","前行者小菲","优秀","2026-W49","","京东自营","京东",""],["2026-12-02","余顺路","前行者小七","优秀","2026-W49","","京东自营","京东",""],["2026-12-02","宋剑文","汪翰电脑办公专营小山","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-02","时晓轩","汪翰电脑办公专营小樱","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-02","涂军伟","汪瀚电脑办公专营湫湫","合格","2026-W49","慢响应-10","京东汪翰","京东",""],["2026-12-02","夏依","汪瀚电脑专营店初一","合格","2026-W49","结束语-5","京东汪翰","京东",""],["2026-12-02","涂军伟","汪瀚电脑办公专营湫湫","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-02","时晓轩","汪翰电脑办公专营小樱","合格","2026-W49","结束语-5","京东汪翰","京东",""],["2026-12-02","项菲","汪翰电脑办公专营小菲","合格","2026-W49","结束语-5","京东汪翰","京东",""],["2026-12-02","蔡新满","汪翰电脑办公专营念禾","不合格","2026-W49","解答不完整-15","京东汪翰","京东",""],["2026-12-02","项菲","汪翰电脑办公专营小菲","优秀","2026-W49","结束语-5","京东汪翰","京东",""],["2026-12-02","熊大","熊大","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","糖糖","糖糖","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","星辰","星辰","不合格","2026-W49","答非所问-20","前行者官方旗舰店","天猫",""],["2026-12-02","星辰","星辰","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","熊大","熊大","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","熊大","熊大","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","马铃薯","马铃薯","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","星辰","星辰","合格","2026-W49","用语规范-10","前行者官方旗舰店","天猫",""],["2026-12-02","嘉儿 / 糖糖 / 熊大 / 星辰","嘉儿 / 糖糖 / 熊大 / 星辰","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","熊静","宇宙 / 青书 / 茴香 / 马铃薯","合格","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","菠萝吹雪 / 坤坤","菠萝吹雪 / 坤坤","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","熊大","熊大","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","熊大","熊大","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","星辰","星辰","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","熊大","熊大","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","星辰","星辰","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","桃子 / 熊大","桃子 / 熊大","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-02","熊静","青书 / 碧琪 / 菠萝吹雪 / 茴香","不合格","2026-W49","沟通能力-15、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","宇宙 / 青书","宇宙 / 青书","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","碧琪 / 青书 / 菠萝吹雪","碧琪 / 青书 / 菠萝吹雪","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","熊静","云宝 / 茴香","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","菠萝吹雪","菠萝吹雪","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","桃子","桃子","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-02","碧琪 / 桃子 / 菠萝吹雪","碧琪 / 桃子 / 菠萝吹雪","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-03","时晓轩","前行者小樱","优秀","2026-W49","","京东自营","京东",""],["2026-12-03","时晓轩","前行者小樱","优秀","2026-W49","","京东自营","京东",""],["2026-12-03","宋剑文","前行者小山","合格","2026-W49","欢迎语-5、结束语-5","京东自营","京东",""],["2026-12-03","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W49","","京东自营","京东",""],["2026-12-03","宋剑文","前行者小山","优秀","2026-W49","","京东自营","京东",""],["2026-12-03","彭鑫","前行者小鑫","不合格","2026-W49","解答不完整-15、结束语-5","京东自营","京东",""],["2026-12-03","余顺路","前行者小七","合格","2026-W49","用语规范-10","京东自营","京东",""],["2026-12-03","夏依","汪瀚电脑专营店初一","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-03","赵然","汪瀚电脑专营店威龙","不合格","2026-W49","答非所问-20、沟通能力-15","京东汪翰","京东",""],["2026-12-03","熊伟","汪瀚电脑专营店浩克","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-03","项菲","汪翰电脑办公专营小菲","合格","2026-W49","欢迎语-5","京东汪翰","京东",""],["2026-12-03","余欣丽","汪翰办公专营店欣欣","优秀","2026-W49","","京东汪翰","京东",""],["2026-12-03","赵然","前行者官方旗舰店威龙","不合格","2026-W49","慢响应-10、沟通能力-15","京东前行者","京东",""],["2026-12-03","敏涛数码专营店枕星","敏涛数码专营店枕星","不合格","2026-W49","答非所问-20、沟通能力-15、用语规范-10","京东敏涛","京东",""],["2026-12-03","嘉儿","嘉儿","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-03","嘉儿 / 熊大","嘉儿 / 熊大","不合格","2026-W49","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-03","糖糖 / 嘉儿 / 熊大","糖糖 / 嘉儿 / 熊大","合格","2026-W49","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-03","桃子 / 碧琪 / 舒克","桃子 / 碧琪 / 舒克","不合格","2026-W49","答非所问-20、沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-03","星辰","星辰","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-03","熊大","熊大","不合格","2026-W49","欢迎语-5、答非所问-20","前行者官方旗舰店","天猫",""],["2026-12-03","青书 / 杰特 / 星辰","青书 / 杰特 / 星辰","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-03","熊大","熊大","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-03","宇宙 / 菠萝吹雪 / 舒克","宇宙 / 菠萝吹雪 / 舒克","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-03","桃子","桃子","不合格","2026-W49","欢迎语-5、答非所问-20、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-03","桃子","桃子","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-03","熊静","茴香","不合格","2026-W49","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-03","桃子","桃子","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-03","桃子","桃子","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-03","星辰","星辰","不合格","2026-W49","答非所问-20、沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-03","青书 / 熊大","青书 / 熊大","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-03","曾宪宏","寻谦","优秀","2026-W49","","前行者坦妃电玩专卖店","抖音",""],["2026-12-03","李鹏俊","超微","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-03","秦志杰","玉衡","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","曾宪宏","寻谦","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","秦志杰","玉衡","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","曾宪宏","寻谦","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","曾宪宏","寻谦","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-03","胡俗航","古月","不合格","2026-W49","备注不规范-15","前行者官方旗舰店","抖音",""],["2026-12-03","秦志杰","玉衡","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-03","夏思思","青寻/文竹","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","林信斌","望舒","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","林信斌","望舒","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","胡晶晶","泽兰/拾光","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","吕姿","拾光","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","危青雲","文竹","合格","2026-W49","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-03","夏思思","青寻/成功","不合格","2026-W49","备注不规范-15","前行者官方旗舰店","抖音",""],["2026-12-03","成锐鹏","成功","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","吕姿","拾光","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","夏思思","青寻","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-03","魏琪","扶桑","优秀","2026-W49","","前行者影音旗舰店","抖音",""],["2026-12-03","曾宪宏","寻谦","不合格","2026-W49","沟通能力-15","前行者影音旗舰店","抖音",""],["2026-12-03","胡俗航","古月","合格","2026-W49","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-03","邓子妹","热麦/璞玉","优秀","2026-W49","","前行者影音旗舰店","抖音",""],["2026-12-03","计勇","红月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","曾宪宏","寻谦","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","曾宪宏","子沐/寻谦","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","吕姿","拾光","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","危青雲","文竹","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-03","林信斌","望舒","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","林信斌","望舒","不合格","2026-W49","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-03","夏思思","青寻/白苏","不合格","2026-W49","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-03","李圆圆","书遥","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-03","胡晶晶","泽兰/书遥","不合格","2026-W49","答非所问-20","前行者键鼠旗舰店","抖音",""],["2026-12-04","舒克","舒克","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-04","舒克","舒克","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","熊大","熊大","不合格","2026-W49","解答不完整-15、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","熊大","熊大","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-04","云宝 / 舒克","云宝 / 舒克","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","熊大","熊大","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-04","舒克","舒克","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-04","青书 / 糖糖","青书 / 糖糖","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","菠萝吹雪 / 云宝 / 青书","菠萝吹雪 / 云宝 / 青书","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-04","熊静","茴香","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","宇宙 / 青书","宇宙 / 青书","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","青书","青书","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-04","菠萝吹雪","菠萝吹雪","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-04","马铃薯","马铃薯","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","马铃薯","马铃薯","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-04","熊静","宇宙 / 茴香","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-04","舒克","舒克","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-04","赵然","前行者威龙","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-04","涂军伟","前行者湫湫","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-04","项菲","前行者小菲","不合格","2026-W49","沟通能力-15","京东自营","京东",""],["2026-12-04","彭鑫","前行者小鑫","不合格","2026-W49","沟通能力-15","京东自营","京东",""],["2026-12-04","彭鑫","前行者小鑫","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-04","熊伟","前行者浩克","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-04","彭鑫","前行者小鑫","优秀","2026-W49","","京东自营","京东",""],["2026-12-04","赵然","前行者官方旗舰店威龙","不合格","2026-W49","沟通能力-15、解答不完整-15","京东汪翰","京东",""],["2026-12-04","前行者旗舰店枕星","前行者旗舰店枕星","优秀","2026-W49","","京东前行者","京东",""],["2026-12-04","魏琪","扶桑","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","魏琪","扶桑","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-04","子沐","子沐","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","孙梓璟","曼塔","不合格","2026-W49","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-04","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","秦志杰","玉衡","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","胡俗航","古月","合格","2026-W49","离线规范-10","前行者官方旗舰店","抖音",""],["2026-12-04","子沐","子沐","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","曾宪宏","寻谦","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","胡晶晶","泽兰","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","夏思思","青寻","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","危青雲","文竹","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","林信斌","望舒","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","李圆圆","书遥","不合格","2026-W49","沟通能力-15、解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-04","林信斌","望舒","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","吕姿","拾光","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-04","魏琪","扶桑","优秀","2026-W49","","前行者影音旗舰店","抖音",""],["2026-12-04","万聪颖","诗末","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","子沐","子沐","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-04","计勇","红月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","胡俗航","古月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","子沐","子沐","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","胡俗航","古月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","曾宪宏","寻谦","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","危青雲","文竹","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","林信斌","望舒","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","成锐鹏","成功","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","付麒","白苏","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","付麒","白苏","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-04","夏思思","青寻","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","舒克","舒克","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","云宝 / 熊二","云宝 / 熊二","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-05","熊二 / 桃子","熊二 / 桃子","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","糖糖 / 熊二","糖糖 / 熊二","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","舒克","舒克","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-05","菠萝吹雪 / 云宝 / 熊大","菠萝吹雪 / 云宝 / 熊大","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","马铃薯 / 宇宙 / 青书 / 舒克","马铃薯 / 宇宙 / 青书 / 舒克","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-05","云宝 / 青书","云宝 / 青书","合格","2026-W49","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-05","青书","青书","合格","2026-W49","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-05","宇宙 / 青书","宇宙 / 青书","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-05","熊静","茴香","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","宇宙 / 嘉儿","宇宙 / 嘉儿","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","熊大","熊大","合格","2026-W49","欢迎语-5、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-05","熊大 / 舒克","熊大 / 舒克","优秀","2026-W49","","前行者官方旗舰店","天猫",""],["2026-12-05","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W49","","京东自营","京东",""],["2026-12-05","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W49","","京东自营","京东",""],["2026-12-05","时晓轩","前行者小樱","优秀","2026-W49","","京东自营","京东",""],["2026-12-05","时晓轩","前行者小樱","合格","2026-W49","欢迎语-5","京东自营","京东",""],["2026-12-05","项菲","前行者小菲","优秀","2026-W49","","京东自营","京东",""],["2026-12-05","彭鑫","前行者小鑫","不合格","2026-W49","沟通能力-15","京东自营","京东",""],["2026-12-05","彭鑫","前行者小鑫","合格","2026-W49","结束语-5","京东自营","京东",""],["2026-12-05","戴欢欢","unooo旗舰店欢欢","合格","2026-W49","结束语-5","京东Unooo旗舰店","京东",""],["2026-12-05","胡晶晶","泽兰","优秀","2026-W49","","前行者坦妃电玩专卖店","抖音",""],["2026-12-05","子沐","子沐","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","何嘉俊","嘉木","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","李鹏俊","超微","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","曾宪宏","寻谦","不合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","子沐","子沐","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","付麒","白苏","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","付麒","白苏","不合格","2026-W49","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-05","邓子妹","热麦","合格","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","魏思超","星眠","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","孙梓璟","曼塔","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","胡俗航","古月","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","胡俗航","古月","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","魏思超","星眠","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","胡晶晶","泽兰","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","危青雲","文竹","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","胡俗航","古月","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","林信斌","望舒","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","喻梓伟","景榆","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","吕姿","拾光","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","夏思思","青寻","优秀","2026-W49","","前行者官方旗舰店","抖音",""],["2026-12-05","夏思思","青寻","合格","2026-W49","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-05","付麒","白苏","合格","2026-W49","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-05","夏思思","青寻","优秀","2026-W49","","前行者影音旗舰店","抖音",""],["2026-12-05","魏思超","星眠","合格","2026-W49","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-05","魏思超","星眠","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-05","邓子妹","热麦","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","子沐","子沐","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-05","孙梓璟","曼塔","不合格","2026-W49","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-05","何嘉俊","嘉木","合格","2026-W49","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-05","喻梓伟","景榆","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","喻梓伟","景榆","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","涂嘉俊","渊渟","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","李圆圆","书遥","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","林信斌","望舒","合格","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","林信斌","望舒","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","林信斌","望舒","不合格","2026-W49","结束语-5","前行者键鼠旗舰店","抖音","登记错客服"],["2026-12-05","计勇","红月","优秀","2026-W49","","前行者键鼠旗舰店","抖音",""],["2026-12-05","赵然","前行者威龙","不合格","2026-W49","产品不了解-20","京东自营","京东",""],["2026-12-07","糖糖 / 桃子","糖糖 / 桃子","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-07","宇宙 / 桃子","宇宙 / 桃子","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-07","宇宙 / 桃子","宇宙 / 桃子","合格","2026-W50","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-07","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","马铃薯 / 菠萝吹雪","马铃薯 / 菠萝吹雪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","菠萝吹雪","菠萝吹雪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","咪咪 / 马铃薯 / 杰特 / 桃子","咪咪 / 马铃薯 / 杰特 / 桃子","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-07","宇宙 / 桃子","宇宙 / 桃子","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-07","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","糖糖 / 桃子","糖糖 / 桃子","合格","2026-W50","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-07","月亮 / 桃子","月亮 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","月亮 / 桃子","月亮 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","星辰","星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","月亮 / 青书","月亮 / 青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-07","舒克","舒克","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-07","星辰","星辰","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-07","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W50","","京东自营","京东",""],["2026-12-07","jimi_vender_182635986757","jimi_vender_182635986757","合格","2026-W50","欢迎语-5、结束语-5","京东自营","京东",""],["2026-12-07","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W50","","京东自营","京东",""],["2026-12-07","彭鑫","前行者小鑫","不合格","2026-W50","解答不完整-15","京东自营","京东",""],["2026-12-07","夏依","前行者初一","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-07","彭鑫","前行者小鑫","优秀","2026-W50","","京东自营","京东",""],["2026-12-07","余欣丽","汪翰办公专营店欣欣","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-07","夏依","汪瀚电脑专营店初一","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-07","前行者旗舰店枕星","前行者旗舰店枕星","合格","2026-W50","欢迎语-5、结束语-5","京东前行者","京东",""],["2026-12-07","时晓轩","unooo旗舰店小樱","不合格","2026-W50","用语规范-10","京东Unooo旗舰店","京东",""],["2026-12-07","小羊","小羊","不合格","2026-W50","沟通能力-15","EXX电脑外设","抖音",""],["2026-12-07","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","邓子妹","热麦","不合格","2026-W50","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-07","曾宪宏","寻谦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","何嘉俊","嘉木","不合格","2026-W50","备注不规范-15","前行者官方旗舰店","抖音",""],["2026-12-07","何嘉俊","嘉木","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","何嘉俊","嘉木","合格","2026-W50","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-07","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","邓子妹","热麦/诗末","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","李鹏俊","超微","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-07","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","喻梓伟","景榆","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","涂嘉俊","渊渟","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-07","成锐鹏","成功","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","成锐鹏","成功","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","喻梓伟","景榆","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-07","林信斌","望舒","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","","安然/望舒","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","林信斌","望舒","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-07","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","邓子妹","热麦/红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-07","魏思超","星眠","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-07","涂嘉俊","渊渟","合格","2026-W50","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-07","邓子妹","热麦/超微","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","付麒","白苏","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","付麒","白苏","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","计勇","红月","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","万聪颖","诗末","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","邓子妹","热麦","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-07","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","吕姿","拾光","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","涂嘉俊","渊渟","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","林信斌","望舒","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-07","","安然","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","成锐鹏","成功","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-07","魏琪","扶桑","合格","2026-W50","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-08","菠萝吹雪","菠萝吹雪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","糖糖 / 桃子","糖糖 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","马铃薯","马铃薯","合格","2026-W50","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-08","熊大","熊大","不合格","2026-W50","欢迎语-5、解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-08","月亮 / 青书 / 菠萝吹雪","月亮 / 青书 / 菠萝吹雪","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-08","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","糖糖 / 桃子","糖糖 / 桃子","不合格","2026-W50","欢迎语-5、沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-08","青书 / 菠萝吹雪","青书 / 菠萝吹雪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","菠萝吹雪","菠萝吹雪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","熊二","熊二","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","云宝 / 青书","云宝 / 青书","不合格","2026-W50","产品不了解-20、流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-08","星辰","星辰","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-08","碧琪 / 熊二","碧琪 / 熊二","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","星辰","星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","碧琪 / 熊二","碧琪 / 熊二","不合格","2026-W50","欢迎语-5、流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-08","云宝 / 青书","云宝 / 青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","熊静","茴香","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-08","舒克","舒克","合格","2026-W50","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-08","赵然","前行者威龙","不合格","2026-W50","欢迎语-5、流程执行不规范-20、沟通能力-15","京东自营","京东",""],["2026-12-08","涂军伟","前行者湫湫","优秀","2026-W50","","京东自营","京东",""],["2026-12-08","赵然","前行者威龙","优秀","2026-W50","","京东自营","京东",""],["2026-12-08","熊伟","前行者浩克","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-08","夏依","前行者初一","不合格","2026-W50","答非所问-20","京东自营","京东",""],["2026-12-08","余顺路","前行者小七","合格","2026-W50","欢迎语-5","京东自营","京东",""],["2026-12-08","夏依","前行者初一","不合格","2026-W50","产品不了解-20","京东自营","京东",""],["2026-12-08","蔡新满","前行者念禾","优秀","2026-W50","","京东自营","京东",""],["2026-12-08","余顺路","前行者小七","合格","2026-W50","慢响应-10","京东自营","京东",""],["2026-12-08","彭鑫","前行者小鑫","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-08","夏依","前行者初一","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-08","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W50","","京东自营","京东",""],["2026-12-08","项菲","汪翰电脑办公专营小菲","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-08","项菲","汪翰电脑办公专营小菲","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-08","宋剑文","汪翰电脑办公专营小山","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-08","项菲","汪翰电脑办公专营小菲","不合格","2026-W50","解答不完整-15","京东汪翰","京东",""],["2026-12-08","赵然","前行者官方旗舰店威龙","优秀","2026-W50","","京东前行者","京东",""],["2026-12-08","前行者旗舰店枕星","前行者旗舰店枕星","优秀","2026-W50","","京东前行者","京东",""],["2026-12-08","戴欢欢","unooo旗舰店欢欢","不合格","2026-W50","解答不完整-15、结束语-5","京东Unooo旗舰店","京东",""],["2026-12-08","曾宪宏","寻谦","不合格","2026-W50","慢响应-10、答非所问-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-08","万聪颖","诗末","合格","2026-W50","结束语-5","前行者坦妃电玩专卖店","抖音",""],["2026-12-08","何嘉俊","嘉木","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","胡晶晶","泽兰","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","万聪颖","诗末","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音","登记错客服"],["2026-12-08","秦志杰","玉衡","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-08","曾宪宏","寻谦","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-08","万聪颖","诗末","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","曾宪宏","寻谦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","魏思超","星眠","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-08","涂嘉俊","渊渟","不合格","2026-W50","产品不了解-20","前行者官方旗舰店","抖音",""],["2026-12-08","李圆圆","书遥","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-08","涂嘉俊","渊渟","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","喻梓伟","景榆","不合格","2026-W50","答非所问-20","前行者官方旗舰店","抖音",""],["2026-12-08","孙梓璟","曼塔","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","智能客服","智能客服","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","子沐","子沐","不合格","2026-W50","沟通能力-15、流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-08","智能客服","智能客服","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","智能客服","智能客服","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-08","魏思超","星眠","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-08","计勇","红月","不合格","2026-W50","慢响应-10、答非所问-20、用语规范-10","前行者影音旗舰店","抖音",""],["2026-12-08","李鹏俊","超微","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-08","李鹏俊","超微","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-08","邓子妹","热麦","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-08","秦志杰","玉衡","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","魏思超","星眠","不合格","2026-W50","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-08","邓子妹","热麦/玉衡","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-08","何嘉俊","嘉木","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","何嘉俊","嘉木","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","魏思超","星眠","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","涂嘉俊","渊渟","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","喻梓伟","景榆","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-08","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","成锐鹏","成功","合格","2026-W50","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-08","孙梓璟","曼塔","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-08","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","危青雲","文竹","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-08","李圆圆","书遥","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","碧琪 / 甜心 / 桃子 / 星辰","碧琪 / 甜心 / 桃子 / 星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","马铃薯","马铃薯","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","熊二 / 星辰","熊二 / 星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","熊静","碧琪 / 茴香 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","马铃薯","马铃薯","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-09","舒克","舒克","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","云宝 / 青书","云宝 / 青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","熊二 / 舒克","熊二 / 舒克","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","熊静","云宝 / 茴香 / 熊二","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","青书 / 碧琪","青书 / 碧琪","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","熊静","月亮 / 茴香","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-09","熊二","熊二","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","嘉儿 / 桃子","嘉儿 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","桃子","桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-09","赵然","前行者威龙","优秀","2026-W50","","京东自营","京东",""],["2026-12-09","夏依","前行者初一","优秀","2026-W50","","京东自营","京东",""],["2026-12-09","蔡新满","前行者念禾","优秀","2026-W50","","京东自营","京东",""],["2026-12-09","宋剑文","前行者小山","优秀","2026-W50","","京东自营","京东",""],["2026-12-09","赵然","汪瀚电脑专营店威龙","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-09","夏依","汪瀚电脑专营店初一","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-09","夏依","汪瀚电脑专营店初一","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-09","前行者旗舰店枕星","前行者旗舰店枕星","不合格","2026-W50","沟通能力-15","京东前行者","京东",""],["2026-12-09","戴欢欢","unooo旗舰店欢欢","优秀","2026-W50","","京东Unooo旗舰店","京东",""],["2026-12-09","邓子妹","热麦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","胡晶晶","泽兰/前行者","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦/扶桑","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","万聪颖","诗末","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦/超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","秦志杰","玉衡","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","付麒","白苏","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-09","付麒","白苏","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-09","喻梓伟","景榆","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-09","危青雲","文竹","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","危青雲","文竹","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-09","","安然/文竹","合格","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","成锐鹏","成功","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","成锐鹏","成功","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","邓子妹","热麦/超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-09","胡俗航","古月","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-09","成锐鹏","成功","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-09","李圆圆","书遥","合格","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-09","林信斌","望舒","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","万聪颖","诗末","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-09","胡俗航","古月","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-09","胡俗航","古月","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","胡晶晶","泽兰/古月","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","魏思超","星眠","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","魏思超","星眠","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","付麒","白苏","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","危青雲","文竹","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音","对话中用户没有不满，用户每次催促都是在正常回复时效内，客服也是及时回复响应了用户问题，用户问降价要求我们给出解释，客服也是正常回复"],["2026-12-09","危青雲","文竹","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","子沐","子沐","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","危青雲","文竹","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","李圆圆","书遥","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","孙梓璟","子沐/曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","成锐鹏","成功","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","前行者","前行者","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-09","吕姿","拾光","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","舒克","舒克","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","舒克","舒克","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","糖糖 / 舒克","糖糖 / 舒克","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-10","舒克","舒克","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","熊大 / 宇宙 / 星辰","熊大 / 宇宙 / 星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","熊大","熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","宇宙 / 青书","宇宙 / 青书","合格","2026-W50","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-10","宇宙 / 熊大","宇宙 / 熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","甜心 / 桃子","甜心 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-10","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W50","","京东自营","京东",""],["2026-12-10","熊伟","前行者浩克","合格","2026-W50","欢迎语-5","京东自营","京东",""],["2026-12-10","夏依","前行者初一","优秀","2026-W50","","京东自营","京东",""],["2026-12-10","余顺路","前行者小七","优秀","2026-W50","","京东自营","京东",""],["2026-12-10","彭鑫","前行者小鑫","不合格","2026-W50","沟通能力-15","京东自营","京东",""],["2026-12-10","余顺路","前行者小七","合格","2026-W50","欢迎语-5","京东自营","京东",""],["2026-12-10","彭鑫","前行者小鑫","优秀","2026-W50","","京东自营","京东",""],["2026-12-10","项菲","前行者小菲","不合格","2026-W50","沟通能力-15","京东自营","京东",""],["2026-12-10","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W50","","京东自营","京东",""],["2026-12-10","赵然","汪瀚电脑专营店威龙","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-10","赵然","汪瀚电脑专营店威龙","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-10","熊伟","汪瀚电脑专营店浩克","不合格","2026-W50","沟通能力-15","京东汪翰","京东",""],["2026-12-10","项菲","汪翰电脑办公专营小菲","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-10","时晓轩","汪翰电脑办公专营小樱","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-10","胡晶晶","泽兰/超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","胡晶晶","泽兰/超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","魏琪","扶桑","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","李鹏俊","超微","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","邓子妹","热麦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","胡俗航","古月/前行者","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","魏思超","星眠","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","付麒","白苏","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音","11月5日找海河反馈该话术无问题"],["2026-12-10","喻梓伟","景榆","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-10","喻梓伟","子沐/景榆","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","李圆圆","书遥","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","","安然","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-10","子沐","子沐","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-10","魏琪","扶桑","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-10","邓子妹","热麦","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-10","魏琪","扶桑","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-10","魏琪","扶桑","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","胡俗航","古月","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","秦志杰","玉衡","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-10","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","喻梓伟","景榆","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音","11月5日找海河反馈该话术无问题"],["2026-12-10","夏思思","青寻","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-10","何嘉俊","嘉木","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","成锐鹏","成功","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","夏思思","青寻","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","夏思思","青寻/景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","夏思思","青寻","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","危青雲","文竹","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-10","李圆圆","书遥","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","嘉儿 / 菠萝吹雪","嘉儿 / 菠萝吹雪","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-11","糖糖","糖糖","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","甜心 / 桃子","甜心 / 桃子","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","熊静","茴香 / 熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","珍奇","珍奇","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","碧琪 / 青书","碧琪 / 青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","熊大","熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","月亮 / 青书","月亮 / 青书","合格","2026-W50","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-11","熊二","熊二","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","熊大","熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","青书 / 糖糖","青书 / 糖糖","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","嘉儿 / 桃子 / 马铃薯","嘉儿 / 桃子 / 马铃薯","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-11","赵然","前行者威龙","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-11","赵然","前行者威龙","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-11","时晓轩","前行者小樱","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-11","彭鑫","前行者小鑫","不合格","2026-W50","沟通能力-15","京东自营","京东",""],["2026-12-11","余顺路","前行者小七","优秀","2026-W50","","京东自营","京东",""],["2026-12-11","杨健","前行者沐珩","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-11","项菲","汪翰电脑办公专营小菲","合格","2026-W50","","京东汪翰","京东",""],["2026-12-11","时晓轩","汪翰电脑办公专营小樱","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-11","敏涛数码专营店枕星","敏涛数码专营店枕星","优秀","2026-W50","","京东敏涛","京东",""],["2026-12-11","青梧","青梧","优秀","2026-W50","","EXX电脑外设","抖音",""],["2026-12-11","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","李鹏俊","超微","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-11","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","付麒","白苏","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-11","付麒","白苏","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-11","万聪颖","诗末","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","万聪颖","诗末","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","胡俗航","古月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","胡俗航","古月","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-11","曾宪宏","寻谦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","曾宪宏","寻谦","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","","安然","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","子沐","子沐","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","喻梓伟","景榆","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","喻梓伟","子沐/景榆","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-11","喻梓伟","景榆","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","成锐鹏","成功","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-11","危青雲","文竹","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","何嘉俊","嘉木","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","夏思思","青寻/嘉木","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-11","涂嘉俊","渊渟","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-11","秦志杰","玉衡","合格","2026-W50","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-11","胡晶晶","泽兰","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-11","胡俗航","古月","合格","2026-W50","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-11","曾宪宏","寻谦","合格","2026-W50","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-11","李圆圆","书遥","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-11","胡晶晶","泽兰/超微","合格","2026-W50","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-11","李鹏俊","子沐/超微","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","涂嘉俊","渊渟","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-11","涂嘉俊","渊渟","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","万聪颖","诗末","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","子沐/前行者","子沐/前行者","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","何嘉俊","嘉木","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","李圆圆","书遥","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","李圆圆","书遥","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","子沐","子沐","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","林信斌","望舒","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","孙梓璟","曼塔","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-11","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-11","李圆圆","书遥","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-12","星辰","星辰","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-12","糖糖","糖糖","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-12","舒克","舒克","不合格","2026-W50","漏回复-20","前行者官方旗舰店","天猫",""],["2026-12-12","珍奇 / 熊大 / 糖糖","珍奇 / 熊大 / 糖糖","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-12","熊静","云宝 / 熊二 / 茴香 / 青书 / 糖糖 / 马铃薯","不合格","2026-W50","漏回复-20","前行者官方旗舰店","天猫",""],["2026-12-12","宇宙 / 马铃薯","宇宙 / 马铃薯","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-12","熊大 / 菠萝吹雪","熊大 / 菠萝吹雪","不合格","2026-W50","备注不规范-15","前行者官方旗舰店","天猫",""],["2026-12-12","熊静","碧琪 / 茴香 / 熊大","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-12","青书","青书","优秀","2026-W50","","前行者官方旗舰店","天猫",""],["2026-12-12","涂军伟","前行者湫湫","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-12","熊伟","前行者浩克","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","蔡新满","前行者念禾","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","蔡新满","前行者念禾","合格","2026-W50","结束语-5","京东自营","京东",""],["2026-12-12","彭鑫","前行者小鑫","不合格","2026-W50","沟通能力-15","京东自营","京东",""],["2026-12-12","时晓轩","前行者小樱","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","余顺路","前行者小七","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","时晓轩","前行者小樱","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","项菲","前行者小菲","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","杨健","前行者沐珩","优秀","2026-W50","","京东自营","京东",""],["2026-12-12","夏依","汪瀚电脑专营店初一","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-12","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-12","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-12","夏依","汪瀚电脑专营店初一","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-12","时晓轩","汪翰电脑办公专营小樱","优秀","2026-W50","","京东汪翰","京东",""],["2026-12-12","夏依","前行者官方旗舰店初一","合格","2026-W50","结束语-5","京东前行者","京东",""],["2026-12-12","熊伟","前行者官方旗舰店浩克","优秀","2026-W50","","京东前行者","京东",""],["2026-12-12","余顺路","前行者官方旗舰店小七","合格","2026-W50","结束语-5","京东前行者","京东",""],["2026-12-12","时晓轩","unooo旗舰店小樱","优秀","2026-W50","","京东Unooo旗舰店","京东",""],["2026-12-12","时晓轩","unooo旗舰店小樱","优秀","2026-W50","","京东Unooo旗舰店","京东",""],["2026-12-12","涂嘉俊","渊渟","合格","2026-W50","结束语-5","前行者坦妃电玩专卖店","抖音",""],["2026-12-12","付麒","白苏","优秀","2026-W50","","前行者坦妃电玩专卖店","抖音",""],["2026-12-12","林信斌","望舒","不合格","2026-W50","沟通能力-15","前行者坦妃电玩专卖店","抖音",""],["2026-12-12","涂嘉俊","渊渟","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","涂嘉俊","渊渟","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","胡晶晶","泽兰","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","秦志杰","玉衡","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","付麒","白苏","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","魏思超","星眠","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-12","邓子妹","热麦/诗末","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-12","计勇","红月","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","","安然","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","危青雲","文竹","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","危青雲","文竹","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-12","林信斌","望舒","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","魏琪","扶桑","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","孙梓璟","曼塔","合格","2026-W50","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-12","林信斌","望舒","优秀","2026-W50","","前行者官方旗舰店","抖音",""],["2026-12-12","何嘉俊","嘉木","不合格","2026-W50","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-12","魏思超","星眠","优秀","2026-W50","","前行者影音旗舰店","抖音",""],["2026-12-12","孙梓璟","曼塔","合格","2026-W50","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-12","邓子妹","热麦","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","涂嘉俊","渊渟","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-12","魏思超","星眠","不合格","2026-W50","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-12","邓子妹","热麦","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","魏思超","星眠","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-12","万聪颖","诗末","不合格","2026-W50","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-12","万聪颖","诗末","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-12","胡俗航","古月","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-12","计勇","红月","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","秦志杰","玉衡","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","魏琪","扶桑","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","魏琪","扶桑","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","喻梓伟","景榆","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","子沐","子沐","合格","2026-W50","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-12","孙梓璟","曼塔","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-12","夏思思","青寻","优秀","2026-W50","","前行者键鼠旗舰店","抖音",""],["2026-12-14","糖糖 / 舒克","糖糖 / 舒克","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-14","熊静","茴香 / 马铃薯","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","糖糖","糖糖","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","星辰","星辰","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","星辰","星辰","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","碧琪 / 舒克","碧琪 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","碧琪 / 桃子 / 星辰","碧琪 / 桃子 / 星辰","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","舒克","舒克","不合格","2026-W51","备注不规范-15","前行者官方旗舰店","天猫",""],["2026-12-14","珍奇 / 熊二","珍奇 / 熊二","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","月亮 / 桃子","月亮 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","熊静","月亮 / 茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-14","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","涂军伟","前行者湫湫","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","夏依","前行者初一","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","涂军伟","前行者湫湫","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","彭鑫","前行者小鑫","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","彭鑫","前行者小鑫","优秀","2026-W51","","京东自营","京东",""],["2026-12-14","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-14","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-14","余欣丽","汪翰办公专营店欣欣","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-14","余顺路","汪瀚电脑专营店小七","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-14","余顺路","汪瀚电脑专营店小七","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-14","赵然","敏涛数码专营店威龙","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-14","青梧","青梧","优秀","2026-W51","","EXX电脑外设","抖音",""],["2026-12-14","曾宪宏","寻谦","优秀","2026-W51","","前行者坦妃电玩专卖店","抖音",""],["2026-12-14","涂嘉俊","渊渟","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","胡晶晶","泽兰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","邓子妹","热麦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","胡俗航","古月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","邓子妹","热麦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","魏思超","星眠","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","付麒","白苏","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","喻梓伟","景榆","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","","安然","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","夏思思","青寻/嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","","安然","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","曾宪宏","寻谦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","夏思思","青寻","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","曾宪宏","寻谦","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-14","李鹏俊","超微","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","李鹏俊","超微","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-14","邓子妹","热麦/星眠","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-14","魏思超","星眠","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-14","胡晶晶","泽兰","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-14","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","胡俗航","古月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","胡俗航","古月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","胡俗航","古月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","李鹏俊","超微","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","李鹏俊","超微","不合格","2026-W51","答非所问-20","前行者键鼠旗舰店","抖音","核查话术是智能体，因为是拆单发，物流显示没签收，客服先核对了是否有签收到鼠标，然后做出回复"],["2026-12-14","喻梓伟","景榆","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","李鹏俊","超微","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","何嘉俊","嘉木","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","曾宪宏","寻谦","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-14","曾宪宏","寻谦","不合格","2026-W51","沟通能力-15","前行者键鼠旗舰店","抖音","均是智能体回复"],["2026-12-15","菠萝吹雪","菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","杰特 / 菠萝吹雪","杰特 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","熊二 / 菠萝吹雪","熊二 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","云宝 / 青书 / 杰特","云宝 / 青书 / 杰特","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","糖糖","糖糖","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","嘉儿 / 桃子 / 舒克","嘉儿 / 桃子 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","月亮 / 糖糖","月亮 / 糖糖","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","菠萝吹雪 / 宇宙 / 舒克","菠萝吹雪 / 宇宙 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","桃子 / 熊大 / 熊二","桃子 / 熊大 / 熊二","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","熊大","熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","嘉儿 / 青书","嘉儿 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","桃子","桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","嘉儿 / 桃子","嘉儿 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","熊大","熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","青书 / 桃子","青书 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","嘉儿 / 熊二 / 青书","嘉儿 / 熊二 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","小鱼 / 月亮 / 熊大 / 桃子","小鱼 / 月亮 / 熊大 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","桃子","桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","熊大 / 桃子","熊大 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","云宝 / 熊大","云宝 / 熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","云宝 / 桃子","云宝 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-15","项菲","前行者小菲","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","彭鑫","前行者小鑫","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","彭鑫","前行者小鑫","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","彭鑫","前行者小鑫","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","时晓轩","前行者小樱","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","赵然","前行者威龙","不合格","2026-W51","漏回复-20","京东自营","京东",""],["2026-12-15","赵然","前行者威龙","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","赵然","前行者威龙","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-15","熊伟","汪瀚电脑专营店浩克","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-15","赵然","汪瀚电脑专营店威龙","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-15","赵然","汪瀚电脑专营店威龙","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-15","前行者旗舰店枕星","前行者旗舰店枕星","优秀","2026-W51","","京东前行者","京东",""],["2026-12-15","项菲","前行者官方旗舰店小菲","优秀","2026-W51","","京东前行者","京东",""],["2026-12-15","夏依","敏涛数码专营店初一","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-15","时晓轩","敏涛数码专营店小樱","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-15","涂军伟","unooo旗舰店湫湫","优秀","2026-W51","","京东Unooo旗舰店","京东",""],["2026-12-15","青梧","青梧","优秀","2026-W51","","EXX电脑外设","抖音",""],["2026-12-15","小乐","小乐","合格","2026-W51","结束语-5","EXX电脑外设","抖音",""],["2026-12-15","成锐鹏","成功","优秀","2026-W51","","前行者坦妃电玩专卖店","抖音",""],["2026-12-15","魏琪","扶桑","优秀","2026-W51","","前行者坦妃电玩专卖店","抖音",""],["2026-12-15","何嘉俊","嘉木","不合格","2026-W51","答非所问-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-15","万聪颖","诗末","不合格","2026-W51","备注不规范-15","前行者坦妃电玩专卖店","抖音",""],["2026-12-15","计勇","红月","优秀","2026-W51","","前行者坦妃电玩专卖店","抖音",""],["2026-12-15","涂嘉俊","渊渟","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","林信斌","望舒","不合格","2026-W51","慢响应-10、结束语-5","前行者官方旗舰店","抖音",""],["2026-12-15","林信斌","望舒","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-15","秦志杰","玉衡","不合格","2026-W51","慢响应-10、流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-15","付麒","白苏","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","魏思超","星眠","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","付麒","白苏","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","吕姿","拾光","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","成锐鹏","成功","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-15","何嘉俊","嘉木","合格","2026-W51","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-15","何嘉俊","嘉木","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-15","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","","安然/嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","李鹏俊","超微","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","李鹏俊","超微","合格","2026-W51","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-15","曾宪宏","寻谦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","胡晶晶","泽兰","不合格","2026-W51","慢响应-10、沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-15","成锐鹏","成功","合格","2026-W51","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-15","成锐鹏","成功","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-15","成锐鹏","成功","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","吕姿","拾光","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","子沐","子沐","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","李鹏俊","超微","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-15","李鹏俊","超微","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-15","计勇","红月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","星辰","星辰","不合格","2026-W51","解答不完整-15、流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-16","马铃薯","马铃薯","合格","2026-W51","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-16","青书 / 菠萝吹雪","青书 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","熊静","青书 / 茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","熊静","熊大 / 茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","桃子 / 嘉儿 / 青书","桃子 / 嘉儿 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","月亮 / 桃子","月亮 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","云宝 / 熊二 / 桃子 / 熊大 / 青书","云宝 / 熊二 / 桃子 / 熊大 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","云宝 / 熊大","云宝 / 熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","桃子 / 青书","桃子 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","嘉儿 / 熊二","嘉儿 / 熊二","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","桃子","桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","熊大","熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","菠萝吹雪","菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-16","夏依","前行者初一","优秀","2026-W51","","京东自营","京东",""],["2026-12-16","项菲","前行者小菲","优秀","2026-W51","","京东自营","京东",""],["2026-12-16","余顺路","前行者小七","不合格","2026-W51","沟通能力-15","京东自营","京东",""],["2026-12-16","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-16","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-16","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-16","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-16","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-16","余顺路","汪瀚电脑专营店小七","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-16","项菲","前行者官方旗舰店小菲","优秀","2026-W51","","京东前行者","京东",""],["2026-12-16","余顺路","敏涛数码专营店小七","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-16","小羊","小羊","不合格","2026-W51","解答不完整-15","EXX电脑外设","抖音",""],["2026-12-16","何嘉俊","嘉木","不合格","2026-W51","流程执行不规范-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-16","林信斌","望舒","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","魏琪","扶桑","合格","2026-W51","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-16","魏琪","扶桑","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-16","魏琪","扶桑","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-16","涂嘉俊","渊渟","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","秦志杰","玉衡","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","秦志杰","玉衡","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","付麒","白苏","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-16","秦志杰","玉衡","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-16","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","吕姿","拾光","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","不合格","2026-W51","备注不规范-15","前行者官方旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-16","子沐","子沐","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","不合格","2026-W51","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","计勇","红月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","曾宪宏","寻谦","合格","2026-W51","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-16","曾宪宏","寻谦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","安辰","安辰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","子沐","子沐","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","计勇","红月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","曾宪宏","寻谦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","星澜","星澜","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","安辰","安辰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-16","涂嘉俊","渊渟","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-16","魏思超","星眠","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-16","成锐鹏","成功","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","不合格","2026-W51","解答不完整-15、沟通能力-15","前行者影音旗舰店","抖音",""],["2026-12-16","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","魏琪","扶桑","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","涂嘉俊","渊渟","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","涂嘉俊","渊渟","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","成锐鹏","成功","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","成锐鹏","成功","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","成锐鹏","成功","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","秦志杰","玉衡","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","吕姿","拾光","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","何嘉俊","嘉木","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","子沐","子沐","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","万聪颖","诗末","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","胡俗航","古月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","计勇","红月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","计勇","红月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","万聪颖","诗末","合格","2026-W51","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","危青雲","文竹","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-16","胡晶晶","泽兰","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","熊静","柔柔 / 茴香","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","熊大","熊大","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","熊静","茴香","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","珍奇","珍奇","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","熊静","宇宙 / 茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","熊静","熊二 / 茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","云宝 / 舒克","云宝 / 舒克","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-17","舒克","舒克","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","桃子","桃子","合格","2026-W51","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-17","嘉儿 / 桃子","嘉儿 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","云宝 / 熊二 / 青书","云宝 / 熊二 / 青书","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","月亮","月亮","合格","2026-W51","欢迎语-5","前行者官方旗舰店","天猫",""],["2026-12-17","青书","青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","珍奇","珍奇","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","熊静","嘉儿 / 青书 / 桃子 / 茴香 / 碧琪 / 熊大","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-17","向北 / 菠萝吹雪","向北 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-17","前行者琦琦","前行者琦琦","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","项菲","前行者小菲","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","余顺路","前行者小七","不合格","2026-W51","流程执行不规范-20","京东自营","京东",""],["2026-12-17","熊伟","前行者浩克","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","曹祥","前行者阿艺","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-17","项菲","汪翰电脑办公专营小菲","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-17","项菲","汪翰电脑办公专营小菲","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-17","蔡新满","汪翰电脑办公专营念禾","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-17","余顺路","汪瀚电脑专营店小七","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-17","赵然","前行者官方旗舰店威龙","不合格","2026-W51","流程执行不规范-20","京东前行者","京东",""],["2026-12-17","赵然","敏涛数码专营店威龙","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-17","危青雲","文竹","优秀","2026-W51","","前行者坦妃电玩专卖店","抖音",""],["2026-12-17","吕姿","拾光","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","魏思超","星眠","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","魏思超","星眠","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","喻梓伟","景榆","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","危青雲","文竹","合格","2026-W51","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-17","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","李鹏俊","超微","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-17","李鹏俊","超微","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-17","胡晶晶","泽兰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","胡晶晶","泽兰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","李鹏俊","超微","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","子沐","子沐","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","子沐","子沐","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","计勇","红月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","胡俗航","古月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","万聪颖","诗末","合格","2026-W51","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-17","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-17","孙梓璟","曼塔","不合格","2026-W51","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-17","魏思超","星眠","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-17","涂嘉俊","渊渟","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","何嘉俊","嘉木","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","吕姿","拾光","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","吕姿","拾光","不合格","2026-W51","沟通能力-15、慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-17","吕姿","拾光","不合格","2026-W51","慢响应-10、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-17","涂嘉俊","渊渟","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-17","危青雲","文竹","合格","2026-W51","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-17","李鹏俊","超微","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","危青雲","文竹","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","计勇","红月","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-17","万聪颖","诗末","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-17","李鹏俊","超微","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-17","孙梓璟","曼塔","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-18","宇宙 / 熊大","宇宙 / 熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","青书","青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","熊静","茴香","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","熊大","熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","熊静","珍奇 / 茴香 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","云宝 / 舒克 / 青书","云宝 / 舒克 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","云宝 / 熊二","云宝 / 熊二","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","嘉儿 / 桃子","嘉儿 / 桃子","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","珍奇 / 桃子 / 月亮 / 舒克","珍奇 / 桃子 / 月亮 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","桃子 / 舒克","桃子 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","珍奇 / 熊二","珍奇 / 熊二","合格","2026-W51","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-18","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","马铃薯","马铃薯","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","熊二 / 菠萝吹雪 / 向北","熊二 / 菠萝吹雪 / 向北","合格","2026-W51","慢响应-10","前行者官方旗舰店","天猫",""],["2026-12-18","熊大","熊大","不合格","2026-W51","解答不完整-15、结束语-5","前行者官方旗舰店","天猫",""],["2026-12-18","云宝 / 熊大 / 菠萝吹雪","云宝 / 熊大 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","熊大 / 青书","熊大 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-18","余顺路","前行者小七","不合格","2026-W51","流程执行不规范-20","京东自营","京东",""],["2026-12-18","涂军伟","前行者湫湫","合格","2026-W51","结束语-5","京东自营","京东",""],["2026-12-18","宋剑文","前行者小山","优秀","2026-W51","","京东自营","京东",""],["2026-12-18","赵然","汪瀚电脑专营店威龙","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-18","涂军伟","汪瀚电脑办公专营湫湫","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-18","熊伟","前行者官方旗舰店浩克","优秀","2026-W51","","京东前行者","京东",""],["2026-12-18","赵然","敏涛数码专营店威龙","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-18","赵然","敏涛数码专营店威龙","优秀","2026-W51","","京东敏涛","京东",""],["2026-12-18","小羊","小羊","不合格","2026-W51","沟通能力-15","EXX电脑外设","抖音",""],["2026-12-18","李鹏俊","超微","不合格","2026-W51","慢响应-10、流程执行不规范-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-18","曾宪宏","寻谦","合格","2026-W51","慢响应-10","前行者坦妃电玩专卖店","抖音",""],["2026-12-18","李鹏俊","超微","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","喻梓伟","景榆","合格","2026-W51","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-18","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","吕姿","拾光","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","秦志杰","玉衡","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","秦志杰","玉衡","合格","2026-W51","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-18","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","付麒","白苏","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","吕姿","拾光","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-18","魏琪","扶桑","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","林信斌","望舒","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","胡俗航","古月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","子沐","子沐","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-18","李鹏俊","超微","不合格","2026-W51","结束语-5、流程执行不规范-20","前行者影音旗舰店","抖音",""],["2026-12-18","李鹏俊","超微","不合格","2026-W51","流程执行不规范-20","前行者影音旗舰店","抖音",""],["2026-12-18","魏琪","扶桑","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-18","胡俗航","古月","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-18","喻梓伟","景榆","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-18","吕姿","拾光","不合格","2026-W51","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-18","吕姿","拾光","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","魏琪","扶桑","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","秦志杰","玉衡","不合格","2026-W51","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-18","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","喻梓伟","景榆","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-18","危青雲","文竹","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","子沐","子沐","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","万聪颖","诗末","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-18","孙梓璟","曼塔","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","计勇","红月","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-18","孙梓璟","曼塔","合格","2026-W51","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-19","宇宙 / 熊大","宇宙 / 熊大","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","杰特 / 糖糖 / 云宝 / 菠萝吹雪","杰特 / 糖糖 / 云宝 / 菠萝吹雪","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","碧琪 / 青书","碧琪 / 青书","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","舒克","舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","嘉儿","嘉儿","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","珍奇 / 星辰","珍奇 / 星辰","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","糖糖 / 舒克","糖糖 / 舒克","优秀","2026-W51","","前行者官方旗舰店","天猫",""],["2026-12-19","前行者琦琦","前行者琦琦","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","余顺路","前行者小七","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","时晓轩","前行者小樱","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","余顺路","前行者小七","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","余顺路","前行者小七","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","涂军伟","前行者湫湫","优秀","2026-W51","","京东自营","京东",""],["2026-12-19","涂军伟","前行者湫湫","合格","2026-W51","结束语-5","京东自营","京东",""],["2026-12-19","涂军伟","汪瀚电脑办公专营湫湫","不合格","2026-W51","解答不完整-15","京东汪翰","京东",""],["2026-12-19","涂军伟","汪瀚电脑办公专营湫湫","优秀","2026-W51","","京东汪翰","京东",""],["2026-12-19","项菲","前行者官方旗舰店小菲","优秀","2026-W51","","京东前行者","京东",""],["2026-12-19","青梧","青梧","优秀","2026-W51","","EXX电脑外设","抖音",""],["2026-12-19","小乐","小乐","优秀","2026-W51","","EXX电脑外设","抖音",""],["2026-12-19","万聪颖","诗末","合格","2026-W51","慢响应-10","前行者坦妃电玩专卖店","抖音",""],["2026-12-19","喻梓伟","景榆","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","喻梓伟","景榆","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","何嘉俊","嘉木","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","林信斌","望舒","不合格","2026-W51","解答不完整-15、结束语-5","前行者官方旗舰店","抖音",""],["2026-12-19","曾宪宏","寻谦","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","成锐鹏","成功","合格","2026-W51","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-19","危青雲","文竹","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","万聪颖","诗末","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","胡晶晶","泽兰","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","吕布","吕布","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","计勇","红月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","计勇","红月","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","胡俗航","古月","不合格","2026-W51","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-19","吕布","吕布","优秀","2026-W51","","前行者官方旗舰店","抖音",""],["2026-12-19","林信斌","望舒","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-19","付麒","白苏","优秀","2026-W51","","前行者影音旗舰店","抖音",""],["2026-12-19","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","林信斌","望舒","合格","2026-W51","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-19","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","林信斌","望舒","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","付麒","白苏","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","涂嘉俊","渊渟","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","魏思超","星眠","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-19","万聪颖","诗末","优秀","2026-W51","","前行者键鼠旗舰店","抖音",""],["2026-12-21","柔柔 / 熊二","柔柔 / 熊二","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","桃子 / 宇宙 / 熊二 / 菠萝吹雪","桃子 / 宇宙 / 熊二 / 菠萝吹雪","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","舒克 / 桃子 / 熊二","舒克 / 桃子 / 熊二","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","舒克 / 碧琪","舒克 / 碧琪","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","咪咪 / 熊二","咪咪 / 熊二","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-21","舒克","舒克","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","桃子 / 星辰","桃子 / 星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","星辰","星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","月亮 / 糖糖","月亮 / 糖糖","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","舒克 / 星光 / 星辰","舒克 / 星光 / 星辰","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-21","月亮 / 马铃薯 / 桃子","月亮 / 马铃薯 / 桃子","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","月亮 / 桃子","月亮 / 桃子","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","星光 / 舒克","星光 / 舒克","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","桃子 / 舒克","桃子 / 舒克","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-21","星辰","星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","舒克","舒克","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-21","余顺路","前行者小七","合格","2026-W52","结束语-5","京东自营","京东",""],["2026-12-21","赵然","前行者威龙","优秀","2026-W52","","京东自营","京东",""],["2026-12-21","涂军伟","前行者湫湫","优秀","2026-W52","","京东自营","京东",""],["2026-12-21","赵然","前行者威龙","不合格","2026-W52","解答不完整-15","京东自营","京东",""],["2026-12-21","涂军伟","前行者湫湫","优秀","2026-W52","","京东自营","京东",""],["2026-12-21","熊伟","汪瀚电脑专营店浩克","不合格","2026-W52","流程执行不规范-20","京东汪翰","京东",""],["2026-12-21","时晓轩","汪翰电脑办公专营小樱","合格","2026-W52","结束语-5","京东汪翰","京东",""],["2026-12-21","时晓轩","汪翰电脑办公专营小樱","优秀","2026-W52","","京东汪翰","京东",""],["2026-12-21","计勇","红月","优秀","2026-W52","","前行者坦妃电玩专卖店","抖音",""],["2026-12-21","林信斌","望舒","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-21","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","计勇","红月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","林信斌","望舒","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","李鹏俊","超微","不合格","2026-W52","慢响应-10、流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-21","胡晶晶","泽兰","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","魏琪","扶桑","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","涂嘉俊","渊渟","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","魏琪","扶桑","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-21","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","万聪颖","诗末","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-21","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","万聪颖","诗末","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","胡俗航","古月","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-21","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","魏琪","扶桑","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-21","孙梓璟","曼塔","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-21","林信斌","望舒","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-21","林信斌","望舒","不合格","2026-W52","慢响应-10、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","成锐鹏","成功","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","何嘉俊","嘉木","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","付麒","白苏","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","何嘉俊","嘉木","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","林信斌","望舒","合格","2026-W52","慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-21","喻梓伟","景榆","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-21","魏琪","扶桑","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","涂嘉俊","渊渟","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","万聪颖","诗末","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-21","万聪颖","诗末","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-21","魏思超","星眠","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","珍奇 / 熊大","珍奇 / 熊大","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-22","熊大 / 云宝","熊大 / 云宝","合格","2026-W52","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-22","珍奇","珍奇","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-22","熊静","紫悦 / 桃子 / 茴香","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-22","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-22","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-22","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-22","赵然","前行者威龙","不合格","2026-W52","解答不完整-15","京东自营","京东",""],["2026-12-22","蔡新满","汪翰电脑办公专营念禾","合格","2026-W52","结束语-5","京东汪翰","京东",""],["2026-12-22","夏依","汪瀚电脑专营店初一","不合格","2026-W52","解答不完整-15","京东汪翰","京东",""],["2026-12-22","余顺路","前行者官方旗舰店小七","不合格","2026-W52","慢响应-10、流程执行不规范-20","京东前行者","京东",""],["2026-12-22","孙梓璟","曼塔","不合格","2026-W52","流程执行不规范-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-22","林信斌","望舒","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-22","秦志杰","玉衡","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-22","秦志杰","玉衡","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-22","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-22","曾宪宏","寻谦","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-22","苏国琦","璞玉","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-22","喻梓伟","景榆","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-22","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-22","李鹏俊","超微","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-22","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-22","魏思超","星眠","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-22","魏思超","星眠","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-22","计勇","红月","不合格","2026-W52","沟通能力-15","前行者影音旗舰店","抖音",""],["2026-12-22","曾宪宏","寻谦","合格","2026-W52","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-22","胡俗航","古月","不合格","2026-W52","沟通能力-15","前行者影音旗舰店","抖音",""],["2026-12-22","计勇","红月","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","计勇","红月","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-22","秦志杰","玉衡","不合格","2026-W52","慢响应-10、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-22","秦志杰","玉衡","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-22","林信斌","望舒","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","曾宪宏","寻谦","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-22","何嘉俊","嘉木","不合格","2026-W52","慢响应-10、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-22","何嘉俊","嘉木","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-22","苏国琦","璞玉","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-22","魏琪","扶桑","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","魏琪","扶桑","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","魏琪","扶桑","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","吕布","吕布","不合格","2026-W52","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-22","胡晶晶","泽兰","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","魏思超","星眠","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-22","胡俗航","古月","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-22","胡俗航","古月","不合格","2026-W52","产品不了解-20、沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-23","青书","青书","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-23","舒克 / 熊大","舒克 / 熊大","合格","2026-W52","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-23","甜心 / 熊大","甜心 / 熊大","不合格","2026-W52","产品不了解-20","前行者官方旗舰店","天猫",""],["2026-12-23","熊大","熊大","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","天猫",""],["2026-12-23","宇宙 / 桃子","宇宙 / 桃子","合格","2026-W52","结束语-5","前行者官方旗舰店","天猫",""],["2026-12-23","星辰","星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-23","时晓轩","前行者小樱","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-23","时晓轩","前行者小樱","不合格","2026-W52","流程执行不规范-20","京东自营","京东",""],["2026-12-23","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-23","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-23","张玖","前行者科隆","不合格","2026-W52","解答不完整-15、结束语-5","京东自营","京东",""],["2026-12-23","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-23","涂军伟","前行者湫湫","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-23","涂军伟","前行者湫湫","合格","2026-W52","结束语-5","京东自营","京东",""],["2026-12-23","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-23","蔡新满","汪翰电脑办公专营念禾","不合格","2026-W52","产品不了解-20","京东汪翰","京东",""],["2026-12-23","熊伟","前行者官方旗舰店浩克","优秀","2026-W52","","京东前行者","京东",""],["2026-12-23","涂军伟","前行者官方旗舰店湫湫","优秀","2026-W52","","京东前行者","京东",""],["2026-12-23","涂军伟","前行者官方旗舰店湫湫","不合格","2026-W52","流程执行不规范-20","京东前行者","京东",""],["2026-12-23","林信斌","望舒","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","林信斌","望舒","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","秦志杰","玉衡","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-23","秦志杰","玉衡","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","曾宪宏","寻谦","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","曾宪宏","寻谦","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-23","秦志杰","玉衡","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-23","苏国琦","璞玉","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-23","喻梓伟","景榆","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","喻梓伟","景榆","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","喻梓伟","景榆","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-23","喻梓伟","景榆","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","胡晶晶","泽兰","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","胡晶晶","泽兰","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","VV","VV","不合格","2026-W52","解答不完整-15、结束语-5","前行者官方旗舰店","抖音",""],["2026-12-23","李鹏俊","超微","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","李鹏俊","超微","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-23","万聪颖","诗末","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","万聪颖","诗末","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-23","秦志杰","玉衡","不合格","2026-W52","流程执行不规范-20","前行者影音旗舰店","抖音",""],["2026-12-23","秦志杰","玉衡","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-23","林信斌","望舒","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-23","曾宪宏","寻谦","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-23","曾宪宏","寻谦","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-23","曾宪宏","寻谦","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-23","喻梓伟","景榆","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-23","胡晶晶","泽兰","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-23","胡晶晶","泽兰","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-23","胡晶晶","泽兰","不合格","2026-W52","解答不完整-15、慢响应-10","前行者键鼠旗舰店","抖音",""],["2026-12-24","烁烁 / 青书","烁烁 / 青书","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-24","熊静","茴香 / 熊大","不合格","2026-W52","产品不了解-20","前行者官方旗舰店","天猫",""],["2026-12-24","熊大","熊大","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-24","碧琪","碧琪","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-24","赵然","前行者威龙","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-24","熊伟","前行者浩克","不合格","2026-W52","流程执行不规范-20","京东自营","京东",""],["2026-12-24","项菲","前行者小菲","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-24","赵然","前行者威龙","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-24","熊伟","前行者浩克","不合格","2026-W52","解答不完整-15","京东自营","京东",""],["2026-12-24","余顺路","前行者小七","不合格","2026-W52","解答不完整-15","京东自营","京东",""],["2026-12-24","宋剑文","汪翰电脑办公专营小山","不合格","2026-W52","解答不完整-15","京东汪翰","京东",""],["2026-12-24","蔡新满","汪翰电脑办公专营念禾","不合格","2026-W52","产品不了解-20","京东汪翰","京东",""],["2026-12-24","涂军伟","前行者官方旗舰店湫湫","优秀","2026-W52","","京东前行者","京东",""],["2026-12-24","夏依","敏涛数码专营店初一","不合格","2026-W52","解答不完整-15、结束语-5","京东敏涛","京东",""],["2026-12-24","余顺路","敏涛数码专营店小七","不合格","2026-W52","流程执行不规范-20","京东敏涛","京东",""],["2026-12-24","小羊","小羊","不合格","2026-W52","沟通能力-15、流程执行不规范-20","EXX电脑外设","抖音",""],["2026-12-24","李鹏俊","超微","不合格","2026-W52","流程执行不规范-20","前行者坦妃电玩专卖店","抖音",""],["2026-12-24","计勇","红月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","曾宪宏","寻谦","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-24","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","涂嘉俊","渊渟","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","万聪颖","诗末","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-24","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","李鹏俊","超微","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-24","李鹏俊","超微","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","李鹏俊","超微","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","危青雲","文竹","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-24","胡晶晶","泽兰","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","胡俗航","古月","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-24","付麒","白苏","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-24","计勇","红月","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-24","曾宪宏","寻谦","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-24","曾宪宏","寻谦","不合格","2026-W52","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-24","何嘉俊","嘉木","不合格","2026-W52","解答不完整-15、结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-24","李鹏俊","超微","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-24","邓子妹","热麦","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-24","魏思超","星眠","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-24","魏思超","星眠","不合格","2026-W52","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-25","青书","青书","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","星辰","星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","青书","青书","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-25","宇宙 / 桃子 / 云宝","宇宙 / 桃子 / 云宝","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","嘉儿 / 碧琪 / 青书","嘉儿 / 碧琪 / 青书","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","马铃薯 / 星辰","马铃薯 / 星辰","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","天猫",""],["2026-12-25","马铃薯","马铃薯","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","菠萝吹雪","菠萝吹雪","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-25","桃子","桃子","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-25","珍奇 / 桃子 / 云宝 / 青书","珍奇 / 桃子 / 云宝 / 青书","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-25","项菲","前行者小菲","不合格","2026-W52","解答不完整-15","京东自营","京东",""],["2026-12-25","时晓轩","前行者小樱","优秀","2026-W52","","京东自营","京东",""],["2026-12-25","夏依","前行者初一","优秀","2026-W52","","京东自营","京东",""],["2026-12-25","jimi_vender_182635986757","jimi_vender_182635986757","优秀","2026-W52","","京东自营","京东",""],["2026-12-25","赵然","汪瀚电脑专营店威龙","不合格","2026-W52","流程执行不规范-20","京东汪翰","京东",""],["2026-12-25","赵然","汪瀚电脑专营店威龙","优秀","2026-W52","","京东汪翰","京东",""],["2026-12-25","宋剑文","汪翰电脑办公专营小山","不合格","2026-W52","解答不完整-15","京东汪翰","京东",""],["2026-12-25","余顺路","汪瀚电脑专营店小七","不合格","2026-W52","产品不了解-20","京东汪翰","京东",""],["2026-12-25","余欣丽","汪翰办公专营店欣欣","优秀","2026-W52","","京东汪翰","京东",""],["2026-12-25","赵然","敏涛数码专营店威龙","优秀","2026-W52","","京东敏涛","京东",""],["2026-12-25","小羊","小羊","不合格","2026-W52","沟通能力-15","EXX电脑外设","抖音",""],["2026-12-25","计勇","红月","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-25","计勇","红月","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-25","计勇","红月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","计勇","红月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","计勇","红月","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-25","秦志杰","玉衡","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-25","喻梓伟","景榆","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-25","计勇","红月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","魏琪","扶桑","不合格","2026-W52","解答不完整-15","前行者官方旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","胡俗航","古月","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-25","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","胡俗航","古月","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-25","林信斌","望舒","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-25","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者影音旗舰店","抖音",""],["2026-12-25","秦志杰","玉衡","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-25","万聪颖","诗末","不合格","2026-W52","流程执行不规范-20","前行者影音旗舰店","抖音",""],["2026-12-25","魏琪","扶桑","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-25","何嘉俊","嘉木","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","万聪颖","诗末","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","孙梓璟","曼塔","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","苏国琦","璞玉","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","计勇","红月","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","孙梓璟","曼塔","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","喻梓伟","景榆","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","危青雲","文竹","合格","2026-W52","结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-25","林信斌","望舒","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","李鹏俊","超微","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","李鹏俊","超微","不合格","2026-W52","慢响应-10、产品不了解-20","前行者键鼠旗舰店","抖音",""],["2026-12-25","危青雲","文竹","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","甜心 / 青书","甜心 / 青书","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","星辰 / 桃子","星辰 / 桃子","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","天猫",""],["2026-12-26","菠萝吹雪 / 糖糖 / 桃子","菠萝吹雪 / 糖糖 / 桃子","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","马铃薯","马铃薯","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","星辰","星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","月亮 / 糖糖 / 星辰","月亮 / 糖糖 / 星辰","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","珍奇 / 马铃薯","珍奇 / 马铃薯","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","星辰 / 熊大","星辰 / 熊大","优秀","2026-W52","","前行者官方旗舰店","天猫",""],["2026-12-26","赵然","前行者威龙","优秀","2026-W52","","京东自营","京东",""],["2026-12-26","涂军伟","前行者湫湫","不考核","2026-W52","","京东自营","京东",""],["2026-12-26","余顺路","前行者小七","不合格","2026-W52","沟通能力-15","京东自营","京东",""],["2026-12-26","余顺路","前行者小七","优秀","2026-W52","","京东自营","京东",""],["2026-12-26","曹祥","前行者阿艺","优秀","2026-W52","","京东自营","京东",""],["2026-12-26","jimi_vender_182635986757","jimi_vender_182635986757","不考核","2026-W52","","京东自营","京东",""],["2026-12-26","夏依","汪瀚电脑专营店初一","优秀","2026-W52","","京东汪翰","京东",""],["2026-12-26","蔡新满","汪翰电脑办公专营念禾","不考核","2026-W52","","京东汪翰","京东",""],["2026-12-26","曹祥","汪翰办公专营店阿艺","优秀","2026-W52","","京东汪翰","京东",""],["2026-12-26","余顺路","汪瀚电脑专营店小七","不考核","2026-W52","","京东汪翰","京东",""],["2026-12-26","时晓轩","汪翰电脑办公专营小樱","不考核","2026-W52","","京东汪翰","京东",""],["2026-12-26","项菲","前行者官方旗舰店小菲","优秀","2026-W52","","京东前行者","京东",""],["2026-12-26","赵然","前行者官方旗舰店威龙","不合格","2026-W52","沟通能力-15","京东前行者","京东",""],["2026-12-26","余顺路","前行者官方旗舰店小七","不考核","2026-W52","","京东前行者","京东",""],["2026-12-26","赵然","敏涛数码专营店威龙","优秀","2026-W52","","京东敏涛","京东",""],["2026-12-26","魏思超","星眠","合格","2026-W52","结束语-5","前行者坦妃电玩专卖店","抖音",""],["2026-12-26","喻梓伟","景榆","不合格","2026-W52","慢响应-10、流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-26","喻梓伟","景榆","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者官方旗舰店","抖音",""],["2026-12-26","林信斌","望舒","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-26","秦志杰","玉衡","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","涂嘉俊","渊渟","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","涂嘉俊","渊渟","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-26","计勇","红月","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-26","万聪颖","诗末","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-26","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","危青雲","文竹","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","不合格","2026-W52","沟通能力-15、结束语-5","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","胡俗航","古月","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","合格","2026-W52","慢响应-10","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不合格","2026-W52","沟通能力-15","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","合格","2026-W52","结束语-5","前行者官方旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","付麒","白苏","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","曾宪宏","寻谦","优秀","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","曾宪宏","寻谦","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者官方旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","合格","2026-W52","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-26","林信斌","望舒","不合格","2026-W52","沟通能力-15","前行者影音旗舰店","抖音",""],["2026-12-26","计勇","红月","合格","2026-W52","结束语-5","前行者影音旗舰店","抖音",""],["2026-12-26","涂嘉俊","渊渟","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-26","秦志杰","玉衡","优秀","2026-W52","","前行者影音旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不合格","2026-W52","解答不完整-15","前行者影音旗舰店","抖音",""],["2026-12-26","喻梓伟","景榆","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","慢响应-10、结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-26","喻梓伟","景榆","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","解答不完整-15、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","慢响应-10、结束语-5","前行者键鼠旗舰店","抖音",""],["2026-12-26","何嘉俊","嘉木","不合格","2026-W52","沟通能力-15、流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","林信斌","望舒","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","计勇","红月","不合格","2026-W52","解答不完整-15","前行者键鼠旗舰店","抖音",""],["2026-12-26","计勇","红月","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","秦志杰","玉衡","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","孙梓璟","曼塔","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","涂嘉俊","渊渟","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","涂嘉俊","渊渟","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","万聪颖","诗末","不合格","2026-W52","沟通能力-15","前行者键鼠旗舰店","抖音",""],["2026-12-26","危青雲","文竹","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","胡俗航","古月","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","魏思超","星眠","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","邓子妹","热麦","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不合格","2026-W52","流程执行不规范-20","前行者键鼠旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","付麒","白苏","优秀","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","付麒","白苏","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","魏思超","星眠","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","曾宪宏","寻谦","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""],["2026-12-26","曾宪宏","寻谦","不考核","2026-W52","","前行者键鼠旗舰店","抖音",""]],"qc_meta":{"rows":1434,"scored":1411,"skip":23,"exc":911,"pass":210,"fail":290,"recheck_rate":100.0,"appeal":7,"appeal_rate":0.49,"with_score_field":50},"newprod":[{"name":"示例 · 无线机械键盘 K87","line":"键盘","launch":"2027-07-15","pack":"2027-07-08","sessions":1.0,"attend":18.0,"pass_rate":88.0,"complaints":3.0,"tickets":420.0,"status":"已培训","sample":true},{"name":"示例 · 轻量化游戏鼠标 M3","line":"鼠标","launch":"2027-08-20","pack":"2027-08-13","sessions":0.0,"attend":0.0,"pass_rate":0.0,"complaints":0.0,"tickets":0.0,"status":"筹备中","sample":true}],"np_plan":[{"月度任务":"新品赋能模板起草","月份":"5月","季度":"Q2","赋能线":"新品上线","关键动作":"起草 T-14 至 T+30 节点与产出清单","交付物":"模板初稿","衡量指标":"覆盖全流程节点","完成度":"0","状态":"未开始","备注":""},{"月度任务":"新品 1 知识包交付与培训","月份":"7月","季度":"Q3","赋能线":"新品上线","关键动作":"T-7 交付知识包并完成集中培训","交付物":"知识包、签到表","衡量指标":"到场率 100%","完成度":"0","状态":"未开始","备注":""},{"月度任务":"新品 2、3 赋能与微课选题","月份":"8月","季度":"Q3","赋能线":"新品上线","关键动作":"两款新品按模板赋能；确定 10 个微课选题","交付物":"选题清单","衡量指标":"测评合格率 ≥88%","完成度":"0","状态":"未开始","备注":""}],"courseware":[{"name":"售后全流程","cat":"新人上线课","pages":26.0,"ver":"V3","archived":"已归档","note":"依据聚水潭售后单 1051820448、千牛订单号检索实测素材编制","files":[{"label":"课件","src":"前行者新人上线·售后全流程.pptx","exist":true,"size":1449304,"asset":"assets/01_新人上线课/前行者新人上线·售后全流程.pptx"}]},{"name":"工具箱与质保规则","cat":"新人上线课","pages":17.0,"ver":"V2","archived":"已归档","note":"规则条文与工具清单，配图为原稿界面截图与工具实操画面","files":[{"label":"课件","src":"前行者新人上线·工具箱与质保规则.pptx","exist":true,"size":12764102,"asset":"assets/01_新人上线课/前行者新人上线·工具箱与质保规则.pptx"}]},{"name":"聚工单系统","cat":"新人上线课","pages":21.0,"ver":"V2","archived":"已归档","note":"工单流程内容，配图为聚工单系统实操界面截图","files":[{"label":"课件","src":"前行者新人上线·聚工单系统.pptx","exist":true,"size":2937129,"asset":"assets/01_新人上线课/前行者新人上线·聚工单系统.pptx"}]},{"name":"聚水潭ERP","cat":"新人上线课","pages":28.0,"ver":"V3","archived":"已归档","note":"依据运单反查订单号实测编制；实测链路 运单 YT7661540108335 → 内部订单号 12164500 → 线上订单号 5127971365242003222","files":[{"label":"课件","src":"前行者新人上线·聚水潭ERP.pptx","exist":true,"size":5658298,"asset":"assets/01_新人上线课/前行者新人上线·聚水潭ERP.pptx"}]},{"name":"平台工作台篇（总）","cat":"客服技能课","pages":31.0,"ver":"V3","archived":"已归档","note":"四平台订单号检索入口对照，另有京麦 / 千牛 / 抖店 / 拼多多四个平台分册","files":[{"label":"课件","src":"前行者客服培训·平台工作台篇.pptx","exist":true,"size":2600973,"asset":"assets/02_客服技能课/前行者客服培训·平台工作台篇.pptx"}]},{"name":"平台工作台篇（京麦）","cat":"客服技能课","pages":15.0,"ver":"","archived":"待归档","note":"京麦工作台分册","files":[{"label":"课件","src":"前行者客服培训·平台工作台篇（京麦）.pptx","exist":true,"size":1110986,"asset":"assets/02_客服技能课/前行者客服培训·平台工作台篇（京麦）.pptx"}]},{"name":"平台工作台篇（千牛）","cat":"客服技能课","pages":15.0,"ver":"","archived":"待归档","note":"千牛按订单号检索会话全流程录屏","files":[{"label":"课件","src":"前行者客服培训·平台工作台篇（千牛）.pptx","exist":true,"size":1555851,"asset":"assets/02_客服技能课/前行者客服培训·平台工作台篇（千牛）.pptx"},{"label":"视频","src":"61_qianniu_order_search_5127971365242003222_fullscreen.mp4","exist":true,"size":42784545,"asset":"assets/05_操作录屏/61_qianniu_order_search_5127971365242003222_fullscreen.mp4"}]},{"name":"平台工作台篇（抖店）","cat":"客服技能课","pages":27.0,"ver":"V2","archived":"已归档","note":"含检索不到场景取证截图（41 / 43 / 44 / 46 / 47 系列）","files":[{"label":"课件","src":"前行者客服培训·平台工作台篇（抖店）.pptx","exist":true,"size":64196712,"asset":"assets/02_客服技能课/前行者客服培训·平台工作台篇（抖店）.pptx"},{"label":"视频","src":"50_doudian_order_number_search_clean.mp4","exist":true,"size":3393469,"asset":"assets/05_操作录屏/50_doudian_order_number_search_clean.mp4"}]},{"name":"平台工作台篇（拼多多）","cat":"客服技能课","pages":13.0,"ver":"","archived":"待归档","note":"拼多多工作台分册","files":[{"label":"课件","src":"前行者客服培训·平台工作台篇（拼多多）.pptx","exist":true,"size":614095,"asset":"assets/02_客服技能课/前行者客服培训·平台工作台篇（拼多多）.pptx"}]},{"name":"键盘篇","cat":"客服技能课","pages":83.0,"ver":"V2","archived":"已归档","note":"文件约 163.1 MB，含大量嵌入视频；另有驱动与回报率取证录屏（03_取证报告 \\ 07_驱动与回报率取证）","files":[{"label":"课件","src":"前行者客服培训·键盘篇.pptx","exist":true,"size":174466466,"asset":"assets/02_客服技能课/前行者客服培训·键盘篇.pptx"}]},{"name":"鼠标篇","cat":"客服技能课","pages":54.0,"ver":"V2","archived":"已归档","note":"产品实操录制素材","files":[{"label":"课件","src":"前行者客服培训·鼠标篇.pptx","exist":true,"size":116493932,"asset":"assets/02_客服技能课/前行者客服培训·鼠标篇.pptx"}]},{"name":"音频篇","cat":"客服技能课","pages":35.0,"ver":"V2","archived":"已归档","note":"产品实操录制素材与界面截图，按原稿结构优化","files":[{"label":"课件","src":"前行者客服培训·音频篇.pptx","exist":true,"size":13666656,"asset":"assets/02_客服技能课/前行者客服培训·音频篇.pptx"},{"label":"测试卷","src":"前行者客服培训_耳机篇测试卷.docx","exist":true,"size":42794,"asset":"assets/前行者客服培训_耳机篇测试卷.docx"}]},{"name":"12 月质检复盘培训","cat":"质检复盘培训","pages":20.0,"ver":"","archived":"待归档","note":"12 月质检复盘专项培训课件","files":[{"label":"课件","src":"12月质检复盘培训.pptx","exist":false,"size":0,"asset":""}]}],"assets":[{"name":"新人 7 天上岗 SOP","line":"新人培养","ver":"v1.0","upd":"2027-03-15","target":"新入职客服","form":"面授","uses":0.0,"status":"待更新","note":"3 月定版，定版后改状态","file":null},{"name":"外设产品线速查（键鼠耳）","line":"新人培养","ver":"v2.0","upd":"2026-11-20","target":"新人 + 一线","form":"图文","uses":12.0,"status":"已定版","note":"2026 课件优化成果","file":null},{"name":"退换货流程与话术","line":"岗中质检","ver":"v1.2","upd":"2026-12-10","target":"全体客服","form":"话术卡","uses":8.0,"status":"已定版","note":"","file":null}],"miss":[{"name":"12 月质检复盘培训","label":"课件","path":"…/12月质检复盘培训.pptx","reason":"磁盘不存在"},{"name":"新人 7 天上岗 SOP","label":"资产","path":"（课件资产.csv 无文件路径字段）","reason":"无路径字段"},{"name":"外设产品线速查（键鼠耳）","label":"资产","path":"（课件资产.csv 无文件路径字段）","reason":"无路径字段"},{"name":"退换货流程与话术","label":"资产","path":"（课件资产.csv 无文件路径字段）","reason":"无路径字段"}]};</script>
+<script>
+/* ================= 基础 ================= */
+const D = window.__PAYLOAD__;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const LS = 'eweadn_board_v3', LSC = 'eweadn_board_cfg';
+/* 交付版：清掉上一版（v2）遗留的本机测试录入，保证打开即为 0 条 */
+try{ localStorage.removeItem('eweadn_board_v2'); }catch(e){}
+const S = {tab:'rookie', person:'', from:'', to:'', kw:'', day:0};
+
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const nf = v => (v==null || v==='' || isNaN(v)) ? '—' : (Math.round(v*10)/10);
+const pctOf = (a,b) => b ? Math.round(a/b*1000)/10 : null;
+const today = () => new Date().toISOString().slice(0,10);
+let toastT = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){ el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on');
+  if(toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+
+/* ================= 存储 ================= */
+function blank(){ return {roster:{}, exam:{}, daily:[], prod:{added:[], fields:{}}, rev:1, updated:''}; }
+let ST = (function(){
+  try{ const o = JSON.parse(localStorage.getItem(LS)||'null'); if(o && o.rev) return Object.assign(blank(), o); }catch(e){}
+  return blank();
+})();
+function stCount(){
+  return Object.keys(ST.roster||{}).length + Object.keys(ST.exam||{}).length
+       + (ST.daily||[]).length + ((ST.prod&&ST.prod.added)||[]).length;
+}
+function persist(){
+  ST.updated = new Date().toISOString();
+  try{ localStorage.setItem(LS, JSON.stringify(ST)); }catch(e){ console.warn('local save fail', e); }
+  badge();
+}
+function save(){ persist(); queuePush(); render(); }
+function saveQuiet(){ persist(); }
+
+function cfg(){ try{ return JSON.parse(localStorage.getItem(LSC)||'{}'); }catch(e){ return {}; } }
+function saveCfg(o){ localStorage.setItem(LSC, JSON.stringify(o)); }
+let lastSync = '';
+
+function badge(){
+  const c = cfg(), on = !!(c.url && c.key);
+  const b = $('#badge'); if(!b) return;
+  b.className = 'pill ' + (on ? (lastSync ? 'p-ok' : 'p-blue') : 'p-mut');
+  b.textContent = (on ? '云端已配置' : '本地存储') + ' · 录入 ' + stCount() + ' 条';
+  const st = $('#sync-stat');
+  if(st){
+    st.innerHTML = '本机录入：花名册字段 <b>'+Object.keys(ST.roster||{}).length+'</b> 人 · 成绩 <b>'
+      + Object.keys(ST.exam||{}).length + '</b> 人 · 每日记录 <b>' + (ST.daily||[]).length
+      + '</b> 条 · 新增新品 <b>' + ((ST.prod&&ST.prod.added)||[]).length + '</b> 个<br>'
+      + '本地更新时间：<b>' + (ST.updated ? new Date(ST.updated).toLocaleString('zh-CN') : '尚未录入') + '</b><br>'
+      + '云端：<b>' + (on ? '已配置' : '未配置') + '</b>' + (lastSync ? ' · 最近同步 <b>'+lastSync+'</b>' : '');
+  }
+  const nt = $('#sync-note');
+  if(nt) nt.innerHTML = '云端表：<code>board_state</code>（id = default，data = jsonb）。'
+    + '首次使用请先在 Supabase 执行随包的 <code>supabase_init.sql</code>。anon key 只存在本机浏览器。';
+}
+
+/* ================= 云同步（Supabase REST，无外部 SDK） ================= */
+function base(){ const c = cfg(); return (c.url||'').replace(/\/+$/,''); }
+function hdr(){
+  const c = cfg();
+  return {'apikey': c.key, 'Authorization': 'Bearer ' + c.key, 'Content-Type': 'application/json'};
+}
+let pushTimer = null;
+function queuePush(){
+  if(!(cfg().url && cfg().key)) return;
+  if(pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(function(){ pushCloud(true); }, 900);
+}
+async function pushCloud(silent){
+  const c = cfg();
+  if(!c.url || !c.key){ if(!silent) toast('还没填 Supabase 配置'); return; }
+  try{
+    const body = [{id:'default', data:ST, updated_at:new Date().toISOString()}];
+    const r = await fetch(base()+'/rest/v1/board_state?on_conflict=id', {
+      method:'POST',
+      headers: Object.assign(hdr(), {'Prefer':'resolution=merge-duplicates,return=minimal'}),
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error((await r.text()).slice(0,200));
+    lastSync = new Date().toLocaleTimeString('zh-CN');
+    if(!silent) toast('已推送到云端');
+    badge();
+  }catch(e){
+    console.warn('push fail', e);
+    if(!silent) toast('推送失败：' + e.message);
+  }
+}
+async function pullCloud(){
+  const c = cfg();
+  if(!c.url || !c.key){ toast('还没填 Supabase 配置'); return; }
+  try{
+    const r = await fetch(base()+'/rest/v1/board_state?id=eq.default&select=data', {headers: hdr()});
+    if(!r.ok) throw new Error((await r.text()).slice(0,200));
+    const arr = await r.json();
+    if(!arr.length || !arr[0].data){ toast('云端暂无录入数据'); return; }
+    ST = Object.assign(blank(), arr[0].data);
+    saveQuiet(); lastSync = new Date().toLocaleTimeString('zh-CN');
+    render(); toast('已从云端拉取录入数据');
+  }catch(e){ toast('拉取失败：' + e.message); }
+}
+
+/* ================= 筛选 ================= */
+function kw(){ return (S.kw||'').trim().toLowerCase(); }
+function kwHit(parts){
+  const k = kw(); if(!k) return true;
+  return parts.some(function(p){ return String(p==null?'':p).toLowerCase().indexOf(k) >= 0; });
+}
+function inRange(d){
+  if(!S.from && !S.to) return true;
+  if(!d) return false;
+  if(S.from && d < S.from) return false;
+  if(S.to && d > S.to) return false;
+  return true;
+}
+function rosterRows(){
+  return D.roster.filter(function(r){
+    if(S.person && r.name !== S.person) return false;
+    if(!inRange(r.hire)) return false;
+    if(!kwHit([r.name,r.nick,r.platform,r.group,r.outsource,r.onboard])) return false;
+    return true;
+  });
+}
+function qcRows(){
+  return D.qc.filter(function(x){
+    if(S.person && (x[1]||'（未归属）') !== S.person) return false;
+    if(!inRange(x[0])) return false;
+    if(!kwHit([x[1],x[2],x[3],x[4],x[5],x[6],x[7],x[8]])) return false;
+    return true;
+  });
+}
+function libRows(){
+  const k = kw();
+  return D.courseware.filter(function(c){
+    if(S.person && c.name !== S.person) return false;
+    if(k && !kwHit([c.name,c.cat,c.ver,c.note])) return false;
+    return true;
+  });
+}
+function prodRows(){
+  const list = [];
+  D.newprod.forEach(function(p,i){ list.push({key:'csv:'+i, model:p.name, line:p.line, launch:p.launch,
+    pack:p.pack, sessions:p.sessions, attend:p.attend, rate:p.pass_rate, cc:p.complaints, tk:p.tickets,
+    status:p.status, sample:p.sample, src:'新品赋能.csv'}); });
+  ((ST.prod&&ST.prod.added)||[]).forEach(function(p){
+    list.push({key:'add:'+p.id, model:p.model, line:p.line, launch:p.launch, pack:p.pack,
+      sessions:p.sessions, attend:p.attend, rate:p.passRate, cc:null, tk:null,
+      status:p.status, sample:false, src:'本机录入'});
+  });
+  return list.filter(function(p){
+    if(S.person && p.model !== S.person) return false;
+    if(!inRange(p.launch)) return false;
+    if(!kwHit([p.model,p.line,p.status,p.src])) return false;
+    return true;
+  });
+}
+
+/* ================= 通用片段 ================= */
+function pillLv(lv){
+  if(lv==='优秀') return '<span class="pill p-ok">优秀</span>';
+  if(lv==='合格') return '<span class="pill p-blue">合格</span>';
+  if(lv==='不合格') return '<span class="pill p-bad">不合格</span>';
+  return '<span class="pill p-mut">'+esc(lv||'—')+'</span>';
+}
+function bar(v, cls){
+  const w = Math.max(0, Math.min(100, v==null?0:v));
+  return '<div class="bar '+(cls||'')+'"><i style="width:'+w+'%"></i></div>';
+}
+function kpi(k, v, s, cls){
+  return '<div class="card kpi"><div class="k">'+esc(k)+'</div><div class="v '+(cls||'')+'">'+v
+    + '</div><div class="s">'+(s||'')+'</div></div>';
+}
+function secHead(t, tag, sp){
+  return '<div class="sec-h"><h2>'+esc(t)+'</h2>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'')
+    + (sp?'<span class="sp">'+sp+'</span>':'')+'</div>';
+}
+function itemNames(it){
+  if(!it) return [];
+  return String(it).split('、').map(function(s){
+    const m = /^(.*)-\d+$/.exec(s.trim());
+    return m ? m[1].trim() : s.trim();
+  }).filter(Boolean);
+}
+
+/* ================= 渲染入口 ================= */
+function render(){
+  renderFilters();
+  const on = S.tab;
+  $$('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === on); });
+  $('#f-tab').value = on;
+  $$('.view').forEach(function(v){ v.classList.remove('on'); });
+  const box = $('#v-' + on); box.classList.add('on');
+  if(on === 'rookie') box.innerHTML = vRookie();
+  else if(on === 'qc') box.innerHTML = vQC();
+  else if(on === 'prod') box.innerHTML = vProd();
+  else box.innerHTML = vLib();
+  const cInfo = (function(){
+    if(on === 'rookie'){ const a = rosterRows(); return {k:a.length, n:D.roster.length, u:'人'}; }
+    if(on === 'qc'){ const a = qcRows(); return {k:a.length, n:D.qc_meta.rows, u:'条质检'}; }
+    if(on === 'prod'){ const a = prodRows().filter(function(p){ return !p.sample; }); return {k:a.length, n:a.length, u:'个新品'}; }
+    const a = libRows(); return {k:a.length, n:D.courseware.length, u:'门课件'};
+  })();
+  const cntEl = $('#f-cnt');
+  if(cntEl) cntEl.innerHTML = '当前显示 <b>' + cInfo.k + '</b> / 共 ' + cInfo.n + ' ' + cInfo.u;
+  $('#foot').innerHTML = '<b>数据来源</b>：只读目录 11 个 CSV（未改动任何原文件）+ 项目知识库 event_id=107《岗前培训计划课表》。'
+    + '<br><b>生成时间</b>：' + esc(D.meta.generated) + ' · <b>质检数据区间</b>：' + esc(D.meta.qc_range[0]) + ' ~ ' + esc(D.meta.qc_range[1])
+    + '<br><b>录入说明</b>：所有录入（带教人 / 入职日期 / 当前阶段 / 考试成绩 / 每日学习记录 / 新品）先写本机浏览器 localStorage，'
+    + '配置 Supabase 后自动同步到云端，换设备填同一组配置即可拉取。原始 CSV 只读，页面不回写。'
+    + '<div class="srcline">' + D.meta.sources.map(function(s){
+        return '<span>'+esc(s.file)+' · '+s.rows+' 行 · '+Math.round(s.bytes/1024)+' KB</span>';
+      }).join('') + '</div>';
+  badge();
+}
+
+function renderFilters(){
+  const sel = $('#f-person');
+  let opts = ['<option value="">全部</option>'];
+  if(S.tab === 'qc'){
+    $('#lb-person').textContent = '人员';
+    const names = Array.from(new Set(D.qc.map(function(x){ return x[1] || '（未归属）'; }))).sort();
+    names.forEach(function(n){ opts.push('<option value="'+esc(n)+'">'+esc(n)+'</option>'); });
+    if(S.person && names.indexOf(S.person) < 0) S.person = '';
+  }else if(S.tab === 'prod'){
+    $('#lb-person').textContent = '型号';
+    const ms = D.newprod.filter(function(p){ return !p.sample; }).map(function(p){ return p.name; })
+      .concat(((ST.prod&&ST.prod.added)||[]).map(function(p){ return p.model; }));
+    ms.forEach(function(n){ opts.push('<option value="'+esc(n)+'">'+esc(n)+'</option>'); });
+    if(S.person && ms.indexOf(S.person) < 0) S.person = '';
+  }else if(S.tab === 'lib'){
+    $('#lb-person').textContent = '课程';
+    D.courseware.forEach(function(c){ opts.push('<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'); });
+    if(S.person && D.courseware.every(function(c){ return c.name !== S.person; })) S.person = '';
+  }else{
+    $('#lb-person').textContent = '人员';
+    D.roster.forEach(function(r){ if(r.in_xp) opts.push('<option value="'+esc(r.name)+'">'+esc(r.name)+'（'+esc(r.nick)+'）</option>'); });
+    if(S.person && D.roster.every(function(r){ return r.name !== S.person; })) S.person = '';
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = S.person || '';
+}
+
+/* ================= 视图 1：新人上手 ================= */
+function vRookie(){
+  const rows = rosterRows();
+  const nb = rows.filter(function(r){ return r.in_xp; });
+  const onb = nb.filter(function(r){ return r.onboard === '是'; }).length;
+  const lost = nb.filter(function(r){ return r.onboard === '岗前流失'; }).length;
+  function mean(k){
+    const v = nb.map(function(r){ var x = r[k]; return (x==null || x==='') ? null : Number(x); })
+      .filter(function(x){ return x != null && !isNaN(x); });
+    return v.length ? Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*1000)/10 : null;
+  }
+  const mPlan = mean('plan'), mExam = mean('exam_raw'), mSat = mean('sat'), mQual = mean('qual');
+  const qualN = nb.filter(function(r){ return r.qual != null && !isNaN(r.qual); }).length;
+  const teacherN = nb.filter(function(r){ return (ST.roster[r.name]||{}).teacher; }).length;
+  const examN = nb.filter(function(r){ return ST.exam[r.name]; }).length;
+  const dailyN = (ST.daily||[]).length;
+
+  let h = '<div class="hd"><h1>新人上手 <em>· 岗前 5 天</em></h1>'
+    + '<p>课表来自项目知识库《岗前培训计划课表》（event_id=107，原件 5 天，未标注每节课时长）；'
+    + '人员与完成率来自 花名册.csv、新人培养.csv。原始 CSV 缺的字段（带教人、考试分数、每日打卡）改为下方录入，不再列表铺「未提供」。</p></div>';
+
+  /* 待补录入口 */
+  h += '<div class="tip warn" id="todo">待补录：带教人 <b>'+teacherN+'/'+nb.length+'</b> 已填 · 考试成绩 <b>'+examN+'/'+nb.length
+    + '</b> 已录入 · 每日学习记录 <b>'+dailyN+'</b> 条'
+    + '<button class="mini-btn pri" data-act="goto" data-to="sec-roster">去填带教人</button>'
+    + '<button class="mini-btn pri" data-act="goto" data-to="sec-exam">去填成绩</button>'
+    + '<button class="mini-btn pri" data-act="goto" data-to="sec-daily">去记每日</button></div>';
+
+  /* KPI */
+  h += '<div class="sec"><div class="grid g-kpi">'
+    + kpi('在册新人', nb.length, '来自 新人培养.csv', 'or')
+    + kpi('已上岗', onb, '是否上岗 = 是', 'ok')
+    + kpi('岗前流失', lost, '是否上岗 = 岗前流失', lost ? 'bad' : '')
+    + kpi('培训计划完成率', mPlan==null?'—':nf(mPlan)+'%', 'CSV 原值均值')
+    + kpi('考核通过率', mExam==null?'—':nf(mExam)+'%', 'CSV 原值均值')
+    + kpi('满意度', mSat==null?'—':nf(mSat)+'%', 'CSV 原值均值')
+    + kpi('上岗质量转化', mQual==null?'—':nf(mQual)+'%', qualN+' 人有数', 'warn')
+    + '</div></div>';
+
+  /* 课表 */
+  h += '<div class="sec">' + secHead('岗前 5 天日程', '知识库 event_id=107 · 岗前培训计划课表.docx',
+      '原件按「第一天～第五天」组织 · 每节课时长原件未标注')
+    + '<div class="grid g-day" id="sec-plan">';
+  D.plan.forEach(function(d){
+    h += '<div class="daycard"><div class="dh"><b>'+esc(d.title)+'</b><span class="mod">'+esc(d.module)+'</span>'
+      + '<span class="dur" style="margin-left:auto">时长：原件未标注</span></div>';
+    d.courses.forEach(function(c){
+      h += '<div class="cur"><div class="ct">'+esc(c.no)+'. '+esc(c.title)+'</div><ul>'
+        + (c.points||[]).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('') + '</ul>'
+        + ((c.docs&&c.docs.length) ? '<div class="docs">' + c.docs.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('') + '</div>' : '')
+        + '</div>';
+    });
+    if(d.note) h += '<div class="tip" style="margin-top:9px">' + esc(d.note) + '</div>';
+    h += '</div>';
+  });
+  h += '</div></div>';
+
+  /* 花名册 */
+  h += '<div class="sec" id="sec-roster">' + secHead('花名册', '花名册.csv + 新人培养.csv + 本机录入',
+      '共 ' + rows.length + ' 行 · 带教人 / 入职日期 / 当前阶段 可直接录入');
+  h += '<div class="twrap"><table class="tbl"><thead><tr>'
+    + '<th>姓名</th><th>花名</th><th>岗位</th><th>平台</th><th>是否外包</th><th>是否上岗</th>'
+    + '<th>入职日期</th><th>带教人</th><th>当前阶段</th><th>操作</th></tr></thead><tbody>';
+  if(!rows.length) h += '<tr><td colspan="10"><div class="empty"><b>当前筛选没有匹配人员</b>调整筛选或关键词</div></td></tr>';
+  rows.forEach(function(r){
+    const e = ST.roster[r.name] || {};
+    const hire = e.hire || r.hire || '';
+    const stage = e.stage || r.stage || '';
+    const teacher = e.teacher || '';
+    const editKey = 'r:' + r.name;
+    h += '<tr><td class="name">'+esc(r.name)+'</td><td class="muted">'+esc(r.nick)+'</td>'
+      + '<td>'+esc(r.group)+'</td><td>'+esc(r.platform)+'</td><td>'+esc(r.outsource||'—')+'</td>'
+      + '<td>'+(r.onboard==='是'?'<span class="pill p-ok">是</span>':(r.onboard==='岗前流失'?'<span class="pill p-bad">岗前流失</span>':'<span class="pill p-mut">'+esc(r.onboard||'—')+'</span>'))+'</td>';
+    if(S.editKey === editKey){
+      h += '<td><input class="cellin" id="e-hire" type="date" value="'+esc(hire)+'"></td>'
+        + '<td><input class="cellin" id="e-teacher" value="'+esc(teacher)+'" placeholder="带教人"></td>'
+        + '<td><input class="cellin" id="e-stage" value="'+esc(stage)+'" placeholder="当前阶段"></td>'
+        + '<td><button class="mini-btn pri" data-act="save-roster" data-name="'+esc(r.name)+'">保存</button>'
+        + '<button class="mini-btn" data-act="cancel-edit">取消</button></td>';
+    }else{
+      h += '<td>'+(hire?esc(hire):'<span class="muted">未录入</span>')+'</td>'
+        + '<td>'+(teacher?esc(teacher):'<button class="mini-btn" data-act="edit-roster" data-name="'+esc(r.name)+'">＋ 补录带教人</button>')+'</td>'
+        + '<td>'+(stage?esc(stage):'<span class="muted">未录入</span>')+'</td>'
+        + '<td><button class="mini-btn" data-act="edit-roster" data-name="'+esc(r.name)+'">编辑</button></td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  /* 进度看板 */
+  h += '<div class="sec" id="sec-board">' + secHead('新人进度看板', '新人培养.csv 四项真实指标',
+      '口径：四项原始比率的平均值，非推算得分');
+  h += '<div class="grid g-3">';
+  if(!nb.length) h += '<div class="card empty"><b>当前筛选无新人</b>调整筛选</div>';
+  nb.forEach(function(r){
+    const done = r.done;
+    const cls = done == null ? '' : (done >= 90 ? 'ok' : (done >= 60 ? 'warn' : 'bad'));
+    h += '<div class="card nb"><div class="nb-h"><span class="nm">'+esc(r.name)+'</span>'
+      + '<span class="nk">'+esc(r.nick)+' · '+esc(r.platform)+'</span>'
+      + '<span class="st">'+(r.onboard==='岗前流失'?'<span class="pill p-bad">岗前流失</span>':'<span class="pill p-ok">已上岗</span>')+'</span></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center">'
+      + bar(done, cls) + '<b style="text-align:right;font-size:12px">'+(done==null?'—':nf(done)+'%')+'</b></div>'
+      + '<div class="nb-b">'
+      + line('培训计划', r.plan) + line('考核通过', r.exam_raw) + line('满意度', r.sat) + line('质量转化', r.qual)
+      + '</div></div>';
+  });
+  h += '</div>';
+  h += '<details class="note"><summary>四项指标口径与缺口说明</summary>'
+    + '<p>培训计划完成率 / 考核通过率 / 满意度 / 上岗质量转化 四项均直接取自 新人培养.csv 原始列，未做任何换算；'
+    + '「上岗质量转化」原表部分行写「无数据」，计入分母时会剔除（上方 KPI 标注有数人数）。'
+    + '原始 CSV 不含：带教人、每日打卡（课程/时长）、考试分数、第几次考、试卷名 —— 这些改由下方录入，不显示为空列。</p></details>';
+  h += '</div>';
+
+  /* 考试成绩 */
+  h += '<div class="sec" id="sec-exam">' + secHead('考试成绩', '岗前结业考 · 本机录入',
+      '已录入 ' + examN + '/' + nb.length + ' 人');
+  h += '<div class="twrap"><table class="tbl"><thead><tr><th>姓名</th><th>花名</th><th>平台</th><th>入职日期</th>'
+    + '<th class="num">考试次数</th><th>试卷名</th><th class="num">分数</th><th>是否通过</th><th>操作</th></tr></thead><tbody>';
+  if(!nb.length) h += '<tr><td colspan="9"><div class="empty"><b>当前筛选无新人</b></div></td></tr>';
+  nb.forEach(function(r){
+    const e = ST.exam[r.name];
+    const editKey = 'x:' + r.name;
+    if(S.editKey === editKey){
+      h += '<tr><td class="name">'+esc(r.name)+'</td><td class="muted">'+esc(r.nick)+'</td><td>'+esc(r.platform)+'</td>'
+        + '<td class="muted">'+esc((ST.roster[r.name]||{}).hire || r.hire || '—')+'</td>'
+        + '<td class="num"><input class="cellin n" id="x-times" value="'+esc(e?e.times:'1')+'"></td>'
+        + '<td><input class="cellin" id="x-paper" value="'+esc(e?e.paper:'岗前结业考')+'"></td>'
+        + '<td class="num"><input class="cellin n" id="x-score" value="'+esc(e?e.score:'')+'"></td>'
+        + '<td><select class="cellin" id="x-pass" style="width:78px"><option value="通过"'+(e&&e.pass==='通过'?' selected':'')+'>通过</option>'
+        + '<option value="未通过"'+(e&&e.pass==='未通过'?' selected':'')+'>未通过</option></select></td>'
+        + '<td><button class="mini-btn pri" data-act="save-exam" data-name="'+esc(r.name)+'">保存</button>'
+        + '<button class="mini-btn" data-act="cancel-edit">取消</button></td></tr>';
+    }else if(e){
+      h += '<tr><td class="name">'+esc(r.name)+'</td><td class="muted">'+esc(r.nick)+'</td><td>'+esc(r.platform)+'</td>'
+        + '<td class="muted">'+esc((ST.roster[r.name]||{}).hire || r.hire || '—')+'</td>'
+        + '<td class="num">'+esc(e.times||'—')+'</td><td>'+esc(e.paper||'—')+'</td>'
+        + '<td class="num"><b>'+esc(e.score||'—')+'</b></td>'
+        + '<td>'+(e.pass==='通过'?'<span class="pill p-ok">通过</span>':'<span class="pill p-bad">未通过</span>')+'</td>'
+        + '<td><button class="mini-btn" data-act="edit-exam" data-name="'+esc(r.name)+'">修改</button></td></tr>';
+    }else{
+      h += '<tr><td class="name">'+esc(r.name)+'</td><td class="muted">'+esc(r.nick)+'</td><td>'+esc(r.platform)+'</td>'
+        + '<td class="muted">'+esc((ST.roster[r.name]||{}).hire || r.hire || '—')+'</td>'
+        + '<td class="num muted">—</td><td class="muted">未录入</td><td class="num muted">未录入</td><td class="muted">未录入</td>'
+        + '<td><button class="mini-btn pri" data-act="edit-exam" data-name="'+esc(r.name)+'">一键补录</button></td></tr>';
+    }
+  });
+  h += '</tbody></table></div></div>';
+
+  /* 每日学习记录 */
+  h += '<div class="sec" id="sec-daily">' + secHead('每日学习记录', '本机录入 · 可导出 CSV',
+      '已有 ' + (ST.daily||[]).length + ' 条');
+  h += '<div class="card"><div class="entry">'
+    + '<div class="fi"><label>日期</label><input type="date" id="d-date" value="'+today()+'"></div>'
+    + '<div class="fi"><label>姓名</label><select id="d-name">' + D.roster.filter(function(r){return r.in_xp;})
+        .map(function(r){ return '<option value="'+esc(r.name)+'">'+esc(r.name)+'（'+esc(r.nick)+'）</option>'; }).join('')
+    + '</select></div>'
+    + '<div class="fi"><label>当天内容</label><input id="d-content" placeholder="例：键鼠基础概念 + 产品知识库检索"></div>'
+    + '<div class="fi"><label>时长（分钟）</label><input id="d-min" type="number" min="0" placeholder="例：120"></div>'
+    + '<div class="fi"><label>状态</label><select id="d-status"><option>完成</option><option>部分完成</option><option>未完成</option></select></div>'
+    + '<div class="fi"><button class="btn pri" data-act="add-daily" style="width:100%">新增记录</button></div>'
+    + '</div></div>';
+
+  /* 按天视图 */
+  h += '<div class="sec">' + secHead('某天全员在学什么', '按日期回看：同一天所有新人处于第几天', '');
+  h += '<div class="card"><div class="entry" style="grid-template-columns:200px 1fr">'
+    + '<div class="fi"><label>选择日期</label><input type="date" id="d-day" value="'+(S.day||'')+'"></div>'
+    + '<div class="fi"><button class="btn" data-act="day-view" style="width:120px">查看这一天</button></div>'
+    + '</div><div id="day-out">' + dayView() + '</div></div></div>';
+
+  /* 记录表 */
+  const dl = (ST.daily||[]).slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  h += '<div class="sec">' + secHead('学习记录明细', '共 ' + dl.length + ' 条',
+      '<button class="mini-btn" data-act="export-daily">导出 CSV</button>');
+  h += '<div class="twrap"><table class="tbl"><thead><tr><th>日期</th><th>姓名</th><th>当天内容</th>'
+    + '<th class="num">时长（分钟）</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  if(!dl.length) h += '<tr><td colspan="6"><div class="empty"><b>还没有学习记录</b>用上方表单新增，例如「第一天：键鼠基础概念」</div></td></tr>';
+  dl.forEach(function(r){
+    h += '<tr><td>'+esc(r.date)+'</td><td class="name">'+esc(r.name)+'</td><td>'+esc(r.content)+'</td>'
+      + '<td class="num">'+esc(r.minutes||'—')+'</td><td>'
+      + (r.status==='完成'?'<span class="pill p-ok">完成</span>':(r.status==='部分完成'?'<span class="pill p-warn">部分完成</span>':'<span class="pill p-bad">未完成</span>'))
+      + '</td><td><button class="mini-btn" data-act="del-daily" data-id="'+esc(r.id)+'">删除</button></td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  return h;
+}
+
+function line(label, v){
+  const val = (v==null||v===''||isNaN(v)) ? null : Math.round(v*1000)/10;
+  return '<div class="line"><span>'+esc(label)+'</span>'+bar(val, val==null?'':(val>=90?'ok':(val>=60?'warn':'bad')))
+    + '<b>'+(val==null?'—':val+'%')+'</b></div>';
+}
+
+function dayView(){
+  if(!S.day) return '<div class="empty" style="padding:16px"><b>选择日期后点击「查看这一天」</b>'
+    + '会算出当天每位新人处于入职第几天，并显示对应天次的课程；当天已录入的学习记录也会一并列出。</div>';
+  const d = new Date(S.day + 'T00:00:00');
+  const list = D.roster.filter(function(r){ return r.in_xp && r.hire; }).map(function(r){
+    const h0 = new Date(r.hire + 'T00:00:00');
+    const diff = Math.round((d - h0) / 86400000) + 1;
+    return {r:r, day:diff};
+  }).filter(function(x){ return x.day >= 1 && x.day <= D.plan.length; });
+  if(!list.length) return '<div class="tip" style="margin-top:10px">'+esc(S.day)+' 无新人处于岗前第 1~'+D.plan.length+' 天</div>';
+  const counts = {};
+  list.forEach(function(x){ counts[x.day] = (counts[x.day]||0)+1; });
+  let h = '<div class="tip ok" style="margin-top:10px"><b>'+esc(S.day)+'</b> 共 '+list.length+' 位新人处于岗前期：'
+    + Object.keys(counts).sort().map(function(k){ return '第 '+k+' 天 '+counts[k]+' 人'; }).join(' · ') + '</div>';
+  Object.keys(counts).sort().forEach(function(dn){
+    const planDay = D.plan[dn-1];
+    h += '<div class="daycard" style="margin-top:10px"><div class="dh"><b>'+esc(planDay.title)+'</b>'
+      + '<span class="mod">'+esc(planDay.module)+'</span><span class="dur" style="margin-left:auto">'
+      + list.filter(function(x){return String(x.day)===dn;}).map(function(x){return esc(x.r.name);}).join('、') + '</span></div>';
+    planDay.courses.forEach(function(c){
+      h += '<div class="cur"><div class="ct">'+esc(c.no)+'. '+esc(c.title)+'</div><ul>'
+        + (c.points||[]).slice(0,4).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('') + '</ul></div>';
+    });
+    h += '</div>';
+  });
+  const recs = (ST.daily||[]).filter(function(r){ return r.date === S.day; });
+  if(recs.length){
+    h += '<div class="twrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>姓名</th><th>当天内容</th>'
+      + '<th class="num">时长</th><th>状态</th></tr></thead><tbody>'
+      + recs.map(function(r){ return '<tr><td class="name">'+esc(r.name)+'</td><td>'+esc(r.content)+'</td>'
+      + '<td class="num">'+esc(r.minutes||'—')+'</td><td>'+esc(r.status)+'</td></tr>'; }).join('')
+      + '</tbody></table></div>';
+  }else{
+    h += '<div class="tip warn" style="margin-top:10px">这一天还没有录入学习记录，可用上方「每日学习记录」表单补录</div>';
+  }
+  return h;
+}
+
+/* ================= 视图 2：质检专项 ================= */
+function vQC(){
+  const rows = qcRows();
+  const lv = {'优秀':0,'合格':0,'不合格':0,'不考核':0};
+  const P = {}, W = {}, IT = {};
+  rows.forEach(function(x){
+    const d = x[0], own = x[1] || '（未归属）', l = x[3], w = x[4], it = x[5];
+    if(lv[l] == null) lv[l] = 0;
+    lv[l]++;
+    const p = P[own] || (P[own] = {n:0,'优秀':0,'合格':0,'不合格':0,'不考核':0,ap:0,items:{}});
+    p.n++; if(p[l] != null) p[l]++; if(x[8]) p.ap++;
+    itemNames(it).forEach(function(nm){ p.items[nm] = (p.items[nm]||0)+1; });
+    const wk = W[w] || (W[w] = {n:0,'优秀':0,'合格':0,'不合格':0,'不考核':0});
+    wk.n++; if(wk[l] != null) wk[l]++;
+    itemNames(it).forEach(function(nm){ IT[nm] = (IT[nm]||0)+1; });
+  });
+  const scored = lv['优秀']+lv['合格']+lv['不合格'];
+  const all = rows.length;
+  const excR = pctOf(lv['优秀'], scored), passR = pctOf(lv['合格'], scored), failR = pctOf(lv['不合格'], scored);
+  const passAll = pctOf(lv['优秀']+lv['合格'], scored);
+
+  let h = '<div class="hd"><h1>岗中赋能 <em>· 质检专项</em></h1>'
+    + '<p>全部数字来自 质检闭环.csv 真实字段「人工等级 / 扣分点 / 是否复检 / 申诉」，按条统计，不做分数折算。'
+    + '原始表无得分字段，因此本页不出现任何由扣分折算的分数列，也不做分数汇总；折算口径只放在页尾可折叠说明里。</p></div>';
+
+  h += '<div class="sec"><div class="grid g-kpi">'
+    + kpi('质检条数', all, '全量 ' + D.qc_meta.rows + ' 条 · 当前筛选后', 'or')
+    + kpi('考核条数', scored, '优秀+合格+不合格', '')
+    + kpi('优秀', lv['优秀'], '占考核 ' + (excR==null?'—':excR+'%'), 'ok')
+    + kpi('合格', lv['合格'], '占考核 ' + (passR==null?'—':passR+'%'), '')
+    + kpi('不合格', lv['不合格'], '占考核 ' + (failR==null?'—':failR+'%'), 'bad')
+    + kpi('不考核', lv['不考核'], '占全部 ' + (pctOf(lv['不考核'], all)==null?'—':pctOf(lv['不考核'], all)+'%'), '')
+    + kpi('合格率（优秀+合格）', passAll==null?'—':passAll+'%', '分母 = 考核条数', 'ok')
+    + kpi('申诉条数', rows.filter(function(x){return x[8];}).length, '全量为 ' + D.qc_meta.appeal + ' 条 / ' + D.qc_meta.appeal_rate + '%', 'warn')
+    + '</div></div>';
+
+  /* 等级分布 */
+  h += '<div class="sec">' + secHead('人工等级分布', '次数与占比', '占考核 ' + scored + ' 条 · 不考核单列');
+  h += '<div class="card"><div class="grid g-2"><div>';
+  [['优秀',lv['优秀'],excR,'ok'],['合格',lv['合格'],passR,''],['不合格',lv['不合格'],failR,'bad'],['不考核',lv['不考核'],pctOf(lv['不考核'],all),'']].forEach(function(t){
+    h += '<div class="rowbar"><span class="lb">'+t[0]+'</span>'+bar(t[2], t[3])
+      + '<span class="vl">'+t[1]+' 次 · '+(t[2]==null?'—':t[2]+'%')+'</span></div>';
+  });
+  h += '</div><div class="tip">复核覆盖：「是否复检」在全部 '+D.qc_meta.rows+' 条中均为「是」（'+D.qc_meta.recheck_rate+'%），'
+    + '该字段无「否」值，因此无法用它区分未复检；申诉 '+D.qc_meta.appeal+' 条，占 '+D.qc_meta.appeal_rate+'%。</div>'
+    + '</div></div></div>';
+
+  /* 按人 */
+  const plist = Object.keys(P).map(function(k){ return Object.assign({name:k}, P[k]); })
+    .sort(function(a,b){ return (b['不合格']-a['不合格']) || (b.n-a.n); });
+  h += '<div class="sec">' + secHead('按人等级分布', plist.length + ' 人', '默认按不合格次数降序（不展示折算得分）');
+  h += '<div class="twrap"><table class="tbl"><thead><tr><th>人员</th><th class="num">质检次数</th>'
+    + '<th class="num">优秀</th><th class="num">合格</th><th class="num">不合格</th><th class="num">不考核</th>'
+    + '<th class="num">不合格率</th><th class="num">申诉</th><th>待改进项（出现最多）</th></tr></thead><tbody>';
+  if(!plist.length) h += '<tr><td colspan="9"><div class="empty"><b>当前筛选无质检记录</b></div></td></tr>';
+  plist.forEach(function(p){
+    const sc = p['优秀']+p['合格']+p['不合格'];
+    const top = Object.keys(p.items).sort(function(a,b){ return p.items[b]-p.items[a]; }).slice(0,2)
+      .map(function(n){ return n + '×' + p.items[n]; }).join('、') || '—';
+    h += '<tr><td class="name">'+esc(p.name)+'</td><td class="num">'+p.n+'</td>'
+      + '<td class="num">'+p['优秀']+'</td><td class="num">'+p['合格']+'</td>'
+      + '<td class="num">'+(p['不合格']?'<b style="color:#ff8080">'+p['不合格']+'</b>':'0')+'</td>'
+      + '<td class="num muted">'+p['不考核']+'</td>'
+      + '<td class="num">'+(pctOf(p['不合格'],sc)==null?'—':pctOf(p['不合格'],sc)+'%')+'</td>'
+      + '<td class="num">'+(p.ap||'—')+'</td><td class="muted">'+esc(top)+'</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  /* 周趋势：不合格率 */
+  const wks = Object.keys(W).sort();
+  h += '<div class="sec">' + secHead('按周不合格率趋势', wks.length + ' 周', '分母 = 该周考核条数');
+  h += '<div class="card">' + svgLine(wks.map(function(w){
+      return {x:w, y:pctOf(W[w]['不合格'], W[w]['优秀']+W[w]['合格']+W[w]['不合格']), n:W[w].n};
+    }), '不合格率 %') + '<div class="legend"><span><i style="background:#ff5019"></i>不合格率</span>'
+    + '<span>点标注为该周质检条数</span></div>';
+  h += '<div class="twrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>周次</th><th class="num">质检条数</th>'
+    + '<th class="num">优秀</th><th class="num">合格</th><th class="num">不合格</th><th class="num">不考核</th><th class="num">不合格率</th></tr></thead><tbody>';
+  wks.forEach(function(w){
+    const o = W[w], sc = o['优秀']+o['合格']+o['不合格'];
+    h += '<tr><td class="name">'+esc(w)+'</td><td class="num">'+o.n+'</td><td class="num">'+o['优秀']+'</td>'
+      + '<td class="num">'+o['合格']+'</td><td class="num">'+o['不合格']+'</td><td class="num muted">'+o['不考核']+'</td>'
+      + '<td class="num"><b>'+(pctOf(o['不合格'],sc)==null?'—':pctOf(o['不合格'],sc)+'%')+'</b></td></tr>';
+  });
+  h += '</tbody></table></div></div></div>';
+
+  /* 扣分点排名 */
+  const items = Object.keys(IT).map(function(n){ return {name:n, c:IT[n]}; })
+    .sort(function(a,b){ return b.c-a.c; });
+  const maxC = items.length ? items[0].c : 0;
+  h += '<div class="sec">' + secHead('扣分点出现次数排名', items.length + ' 类', '取扣分点文本归类 · 只写次数与占比');
+  h += '<div class="card">';
+  items.forEach(function(it){
+    h += '<div class="rowbar"><span class="lb">'+esc(it.name)+'</span>'
+      + bar(maxC?it.c/maxC*100:0, '') + '<span class="vl">'+it.c+' 次 · '+(pctOf(it.c, all)||0)+'%</span></div>';
+  });
+  h += '<div class="legend"><span>占比分母 = 筛选后质检条数 '+all+'</span></div></div></div>';
+
+  /* 赋能进度（闭环） */
+  h += '<div class="sec" id="sec-qc-loop">' + secHead('质检赋能进度', '改没改的闭环', '首末周不合格率对比 + 复训录入');
+  h += '<div class="tip">复训次数与复训后成绩原始 CSV 没有，改为每人在下方「复训记录」录入；'
+    + '「首周 → 末周」列直接用该人真实等级记录算不合格率变化，不涉及折算得分。</div>';
+  h += '<div class="twrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>人员</th><th>待改进项</th>'
+    + '<th class="num">首周不合格率</th><th class="num">末周不合格率</th><th>变化</th><th class="num">已复训次数</th>'
+    + '<th>复训后成绩</th><th>操作</th></tr></thead><tbody>';
+  const loopList = plist.slice(0, 40);
+  if(!loopList.length) h += '<tr><td colspan="8"><div class="empty"><b>当前筛选无数据</b></div></td></tr>';
+  loopList.forEach(function(p){
+    const mine = rows.filter(function(x){ return (x[1]||'（未归属）') === p.name; });
+    const ws = Array.from(new Set(mine.map(function(x){ return x[4]; }))).sort();
+    function failRateOf(w){
+      const o = mine.filter(function(x){ return x[4] === w; });
+      const sc = o.filter(function(x){ return x[3] !== '不考核'; }).length;
+      const f = o.filter(function(x){ return x[3] === '不合格'; }).length;
+      return pctOf(f, sc);
+    }
+    const f0 = ws.length ? failRateOf(ws[0]) : null;
+    const f1 = ws.length ? failRateOf(ws[ws.length-1]) : null;
+    let delta = '<span class="muted">—</span>';
+    if(f0 != null && f1 != null && ws.length > 1){
+      const dv = Math.round((f1 - f0)*10)/10;
+      delta = dv < 0 ? '<span class="pill p-ok">改善 '+Math.abs(dv)+'pp</span>'
+            : (dv > 0 ? '<span class="pill p-bad">恶化 '+dv+'pp</span>' : '<span class="pill p-mut">持平</span>');
+    }
+    const top3 = Object.keys(p.items).sort(function(a,b){ return p.items[b]-p.items[a]; }).slice(0,3)
+      .map(function(n){ return n+'×'+p.items[n]; }).join('、') || '—';
+    const e = (ST.qcloop || {})[p.name] || {};
+    const editKey = 'q:' + p.name;
+    if(S.editKey === editKey){
+      h += '<tr><td class="name">'+esc(p.name)+'</td><td class="muted">'+esc(top3)+'</td>'
+        + '<td class="num">'+(f0==null?'—':f0+'%')+'</td><td class="num">'+(f1==null?'—':f1+'%')+'</td><td>'+delta+'</td>'
+        + '<td class="num"><input class="cellin n" id="q-times" value="'+esc(e.times||'')+'" placeholder="次数"></td>'
+        + '<td><input class="cellin" id="q-score" value="'+esc(e.after||'')+'" placeholder="复训后等级/成绩"></td>'
+        + '<td><button class="mini-btn pri" data-act="save-qc" data-name="'+esc(p.name)+'">保存</button>'
+        + '<button class="mini-btn" data-act="cancel-edit">取消</button></td></tr>';
+    }else{
+      h += '<tr><td class="name">'+esc(p.name)+'</td><td class="muted">'+esc(top3)+'</td>'
+        + '<td class="num">'+(f0==null?'—':f0+'%')+'</td><td class="num">'+(f1==null?'—':f1+'%')+'</td><td>'+delta+'</td>'
+        + '<td class="num">'+(e.times?esc(e.times):'<span class="muted">未录入</span>')+'</td>'
+        + '<td>'+(e.after?esc(e.after):'<span class="muted">未录入</span>')+'</td>'
+        + '<td><button class="mini-btn" data-act="edit-qc" data-name="'+esc(p.name)+'">录复训</button></td></tr>';
+    }
+  });
+  h += '</tbody></table></div></div>';
+
+  /* 折叠口径 */
+  h += '<details class="note" style="margin-top:14px"><summary>得分口径说明（原始表无得分字段，以下仅为参考口径，本页不使用）</summary>'
+    + '<p>质检闭环.csv 的字段只有：质检日期、对话日期、平台、店铺、客服、订单编号、商品编码、人工等级、扣分点、是否复检、人工复审、申诉。'
+    + '<b>没有任何得分列</b>，扣分点文本形如 <code>结束语-5、沟通能力-15</code>。</p>'
+    + '<p>如需把扣分点折算成参考分，只能按 质检标准.csv 的项目分逐项扣减（<code>参考分 = 100 − 各项扣分之和</code>）。'
+    + '这套折算依赖名称模糊匹配与标点切分，属于推算值，不代表真实考核结果，因此本页不展示任何由扣分折算的分数，也不做任何分数汇总，'
+    + '避免把推算值当成绩使用。等级（优秀/合格/不合格/不考核）是原始表唯一可信的结论口径。</p></details>';
+
+  return h;
+}
+
+function svgLine(pts, unit){
+  if(!pts.length) return '<div class="empty"><b>当前筛选无周数据</b></div>';
+  const W = 720, H = 190, pad = 34;
+  const ys = pts.map(function(p){ return p.y==null?0:p.y; });
+  const maxY = Math.max.apply(null, ys.concat([5])) * 1.25;
+  const n = pts.length;
+  const X = function(i){ return pad + (n<=1 ? (W-pad*2)/2 : i*(W-pad*2)/(n-1)); };
+  const Y = function(v){ return H - pad - (v/maxY)*(H-pad*2); };
+  let d = '', area = '';
+  pts.forEach(function(p,i){
+    const x = X(i), y = Y(p.y==null?0:p.y);
+    d += (i? ' L':'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  });
+  if(n >= 1){
+    area = d + ' L' + X(n-1).toFixed(1) + ' ' + (H-pad) + ' L' + X(0).toFixed(1) + ' ' + (H-pad) + ' Z';
+  }
+  let s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
+  s += '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">'
+     + '<stop offset="0%" stop-color="#ff5019" stop-opacity=".55"/>'
+     + '<stop offset="100%" stop-color="#ff5019" stop-opacity="0"/></linearGradient></defs>';
+  for(let i=0;i<=4;i++){
+    const y = pad + i*(H-pad*2)/4;
+    s += '<line class="ax" x1="'+pad+'" y1="'+y.toFixed(1)+'" x2="'+(W-pad)+'" y2="'+y.toFixed(1)+'"/>';
+    s += '<text x="4" y="'+(y+3).toFixed(1)+'">'+Math.round(maxY*(4-i)/4)+'</text>';
+  }
+  s += '<path class="ar" d="'+area+'" fill="url(#g1)"/>';
+  s += '<path class="ln" d="'+d+'"/>';
+  pts.forEach(function(p,i){
+    const x = X(i), y = Y(p.y==null?0:p.y);
+    s += '<circle class="pt" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.2"/>';
+    s += '<text x="'+x.toFixed(1)+'" y="'+(y-8).toFixed(1)+'" text-anchor="middle">'+(p.y==null?'—':p.y+'%')+'</text>';
+    s += '<text x="'+x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle">'+esc(p.x)+' ('+p.n+')</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+
+/* ================= 视图 3：新品上线 ================= */
+function vProd(){
+  const all = prodRows();
+  const rows = all.filter(function(p){ return !p.sample; });
+  const samples = all.filter(function(p){ return p.sample; });
+  const plan = D.np_plan;
+
+  /* 指标卡全部取真实字段，无数据显示 0 */
+  const inDev = rows.filter(function(p){ return p.status !== '已上线'; }).length;
+  const sessSum = rows.reduce(function(a,p){ return a + (Number(p.sessions)||0); }, 0);
+  const attSum = rows.reduce(function(a,p){ return a + (Number(p.attend)||0); }, 0);
+  const rates = rows.map(function(p){ return Number(p.rate); })
+    .filter(function(v){ return !isNaN(v) && v > 0; });
+  const avgRate = rates.length ? Math.round(rates.reduce(function(a,b){ return a+b; },0)/rates.length*10)/10 : 0;
+
+  let h = '<div class="hd"><h1>新品上线</h1>'
+    + '<p>本板块只呈现真实录入的新品。新品赋能.csv 的 2 行示例记录已收起为文末的「示例字段说明」，'
+    + '不参与任何统计；责任归属取 季度作战.csv，月度任务取 月度计划.csv。</p></div>';
+
+  h += '<div class="sec"><div class="grid g-kpi">'
+    + kpi('在研新品数', inDev, rows.length ? ('全部 ' + rows.length + ' 个新品中未上线 ' + inDev + ' 个') : '暂无真实新品录入', inDev?'ok':'')
+    + kpi('已培训场次', sessSum, rows.length ? '已录入新品场次累加' : '暂无真实新品录入', sessSum?'ok':'')
+    + kpi('累计参训人数', attSum, rows.length ? '已录入参训人数累加' : '暂无真实新品录入', attSum?'ok':'')
+    + kpi('平均测评合格率', avgRate + '%', rates.length ? (rates.length + ' 个新品有合格率数据') : '暂无测评数据', avgRate>=85?'ok':'')
+    + '</div></div>';
+
+  /* ---------- 上线计划 ---------- */
+  h += '<div class="sec">' + secHead('新品上线计划', '型号 / 上线日期 / 状态 / 责任人', '责任人可录入');
+  if(!rows.length){
+    h += '<div class="card"><div class="empty" style="display:block;padding:36px 24px;text-align:center">'
+      + '<b style="display:block;font-size:15px;color:var(--txt);margin-bottom:8px">暂无真实新品上线计划</b>'
+      + '<span style="font-size:12.5px;color:var(--dim)">录入后立即出现在本表，并可导出 CSV；原始 新品赋能.csv 未被改写。</span>'
+      + '<div style="margin-top:16px"><button class="btn pri" data-act="goto" data-to="sec-newprod">＋ 新增新品</button></div>'
+      + '</div></div>';
+  }else{
+    h += '<div class="twrap"><table class="tbl"><thead><tr><th>型号</th><th>产品线</th><th>计划上线日期</th>'
+      + '<th>知识包交付日</th><th>当前状态</th><th>责任人</th><th>来源</th><th>操作</th></tr></thead><tbody>';
+    rows.forEach(function(p){
+      const f = ((ST.prod&&ST.prod.fields)||{})[p.key] || {};
+      const editKey = 'p:' + p.key;
+      const isAdd = p.key.indexOf('add:') === 0;
+      h += '<tr><td class="name">'+esc(p.model)+'</td>'
+        + '<td>'+esc(p.line||'—')+'</td><td>'+esc(p.launch||'—')+'</td><td class="muted">'+esc(p.pack||'—')+'</td>'
+        + '<td>'+(p.status==='已培训'?'<span class="pill p-ok">已培训</span>':(p.status==='筹备中'?'<span class="pill p-warn">筹备中</span>':'<span class="pill p-mut">'+esc(p.status||'—')+'</span>'))+'</td>';
+      if(S.editKey === editKey){
+        h += '<td><input class="cellin" id="p-owner" value="'+esc(f.owner||'')+'" placeholder="责任人"></td>'
+          + '<td class="muted">'+esc(p.src)+'</td>'
+          + '<td><button class="mini-btn pri" data-act="save-prodf" data-key="'+esc(p.key)+'">保存</button>'
+          + '<button class="mini-btn" data-act="cancel-edit">取消</button></td></tr>';
+      }else{
+        h += '<td>'+(f.owner?esc(f.owner):'<button class="mini-btn" data-act="edit-prodf" data-key="'+esc(p.key)+'">＋ 补录</button>')+'</td>'
+          + '<td class="muted">'+esc(p.src)+'</td>'
+          + '<td><button class="mini-btn" data-act="edit-prodf" data-key="'+esc(p.key)+'">编辑</button>'
+          + (isAdd?'<button class="mini-btn" data-act="del-prod" data-id="'+esc(p.key.slice(4))+'">删除</button>':'')+'</td></tr>';
+      }
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+
+  /* ---------- 赋能计划 ---------- */
+  h += '<div class="sec">' + secHead('赋能计划', '培训内容 / 目标人数 / 计划完成时间', '目标人数取参训人数，完成时间取知识包交付日');
+  if(!rows.length){
+    h += '<div class="card"><div class="empty" style="display:block;padding:24px;text-align:center">'
+      + '<b style="font-size:13px;color:var(--dim)">暂无真实新品，赋能计划在录入新品后生成</b></div></div>';
+  }else{
+    h += '<div class="twrap"><table class="tbl"><thead><tr><th>型号</th><th>培训内容</th>'
+      + '<th class="num">计划场次</th><th class="num">目标人数</th><th>计划完成时间</th><th>状态</th></tr></thead><tbody>';
+    rows.forEach(function(p){
+      const rel = plan.filter(function(m){
+        return (m['月度任务']||'').indexOf(p.line||'') >= 0 || (m['赋能线']||'').indexOf(p.line||'') >= 0;
+      });
+      const texts = rel.map(function(m){ return m['月度任务']; });
+      h += '<tr><td class="name">'+esc(p.model)+'</td>'
+        + '<td class="muted">'+(texts.length ? texts.map(function(t){ return esc(t); }).join('<br>') : '—')+'</td>'
+        + '<td class="num">'+(p.sessions==null?'—':p.sessions)+'</td>'
+        + '<td class="num">'+(p.attend==null?'—':p.attend)+'</td>'
+        + '<td>'+esc(p.pack||'—')+'</td>'
+        + '<td>'+esc(p.status||'—')+'</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="srcline" style="margin-top:8px;color:var(--dim);font-size:11.5px">注释：培训内容取 月度计划.csv 中与该产品线匹配的月度任务；型号级培训任务尚未拆分，完整任务见下方「月度任务」表。</div>';
+  }
+
+  if(plan.length){
+    h += '<div class="twrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>月度任务</th><th>月份</th><th>季度</th>'
+      + '<th>关键动作</th><th>交付物</th><th>衡量指标</th><th class="num">完成度</th><th>状态</th></tr></thead><tbody>'
+      + plan.map(function(m){
+          return '<tr><td class="name">'+esc(m['月度任务'])+'</td><td>'+esc(m['月份'])+'</td><td>'+esc(m['季度'])+'</td>'
+          + '<td class="muted">'+esc(m['关键动作'])+'</td><td class="muted">'+esc(m['交付物'])+'</td>'
+          + '<td class="muted">'+esc(m['衡量指标'])+'</td>'
+          + '<td class="num">'+bar(Number(m['完成度'])||0,'mini')+'<span style="font-size:10.5px;color:var(--dim)">'+(m['完成度']||'0')+'%</span></td>'
+          + '<td>'+esc(m['状态'])+'</td></tr>';
+        }).join('')
+      + '</tbody></table></div>';
+    h += '<div class="srcline" style="margin-top:8px;color:var(--dim);font-size:11.5px">注释：本表来自 月度计划.csv（24 行）中与新品相关的任务，完成度与状态均取原表字段，未做换算。</div>';
+  }
+  h += '</div>';
+
+  /* ---------- 赋能进度 ---------- */
+  h += '<div class="sec">' + secHead('赋能进度', '已培训人数 / 测评合格率 / 待考人数', '待考人数可录入');
+  if(!rows.length){
+    h += '<div class="card"><div class="empty" style="display:block;padding:24px;text-align:center">'
+      + '<b style="font-size:13px;color:var(--dim)">暂无真实新品，赋能进度在录入新品后生成</b></div></div>';
+  }else{
+    h += '<div class="twrap"><table class="tbl"><thead><tr><th>型号</th><th class="num">已完成场次</th>'
+      + '<th class="num">已培训人数</th><th style="width:190px">测评合格率</th><th class="num">待考人数</th>'
+      + '<th class="num">首月客诉 / 工单</th><th>操作</th></tr></thead><tbody>';
+    rows.forEach(function(p){
+      const f = ((ST.prod&&ST.prod.fields)||{})[p.key] || {};
+      const editKey = 'w:' + p.key;
+      h += '<tr><td class="name">'+esc(p.model)+'</td>'
+        + '<td class="num">'+(p.sessions==null?'—':p.sessions)+'</td>'
+        + '<td class="num">'+(p.attend==null?'—':p.attend)+'</td>'
+        + '<td>'+bar(p.rate==null?0:p.rate, (p.rate>=85?'ok':(p.rate>=70?'warn':'bad')))
+        + '<span style="font-size:10.5px;color:var(--dim)">'+(p.rate==null?'—':p.rate+'%')+'</span></td>';
+      if(S.editKey === editKey){
+        h += '<td class="num"><input class="cellin n" id="p-wait" value="'+esc(f.wait||'')+'" placeholder="人数"></td>'
+          + '<td class="num muted">'+(p.cc==null?'—':p.cc+' / '+p.tk)+'</td>'
+          + '<td><button class="mini-btn pri" data-act="save-wait" data-key="'+esc(p.key)+'">保存</button>'
+          + '<button class="mini-btn" data-act="cancel-edit">取消</button></td></tr>';
+      }else{
+        h += '<td class="num">'+(f.wait?esc(f.wait):'<span class="muted">—</span>')+'</td>'
+          + '<td class="num muted">'+(p.cc==null?'—':p.cc+' / '+p.tk)+'</td>'
+          + '<td><button class="mini-btn" data-act="edit-wait" data-key="'+esc(p.key)+'">录待考</button></td></tr>';
+      }
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+
+  /* ---------- 新增新品 ---------- */
+  h += '<div class="sec" id="sec-newprod">' + secHead('新增新品', '录入后进入上线计划，可导出 CSV', '');
+  h += '<div class="card"><div class="entry" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">'
+    + '<div class="fi"><label>型号</label><input id="n-model" placeholder="例：无线机械键盘 K87"></div>'
+    + '<div class="fi"><label>产品线</label><select id="n-line"><option>键盘</option><option>鼠标</option><option>耳机</option><option>配件</option></select></div>'
+    + '<div class="fi"><label>上线日期</label><input type="date" id="n-launch"></div>'
+    + '<div class="fi"><label>知识包交付日</label><input type="date" id="n-pack"></div>'
+    + '<div class="fi"><label>培训场次</label><input type="number" min="0" id="n-sessions" placeholder="0"></div>'
+    + '<div class="fi"><label>参训人数</label><input type="number" min="0" id="n-attend" placeholder="0"></div>'
+    + '<div class="fi"><label>测评合格率 %</label><input type="number" min="0" max="100" id="n-rate" placeholder="0"></div>'
+    + '<div class="fi"><label>状态</label><select id="n-status"><option>筹备中</option><option>已培训</option><option>已上线</option></select></div>'
+    + '<div class="fi"><button class="btn pri" data-act="add-prod" style="width:100%">保存新品</button></div>'
+    + '</div>'
+    + '<div class="tip" style="margin-top:10px">新增条目保存在本机（配置 Supabase 后自动同步），不会改写 新品赋能.csv。'
+    + '<button class="mini-btn pri" data-act="export-prod" style="margin-left:8px">导出新品 CSV</button></div></div></div>';
+
+  /* ---------- 示例字段说明（默认折叠，不参与统计） ---------- */
+  if(samples.length){
+    h += '<div class="sec"><details class="note">'
+      + '<summary>示例字段说明（新品赋能.csv 的 ' + samples.length + ' 行示例记录，仅说明表结构，不计入业务数据）</summary>'
+      + '<p style="margin:10px 0;color:var(--dim);font-size:12px">原表这 ' + samples.length + ' 行名称前缀为「示例」，用于说明字段结构；上方统计与表格均不包含它们。</p>'
+      + '<div class="twrap"><table class="tbl"><thead><tr><th>型号</th><th>产品线</th><th>上线日期</th><th>知识包交付日</th>'
+      + '<th class="num">场次</th><th class="num">参训人数</th><th class="num">测评合格率</th><th>状态</th></tr></thead><tbody>'
+      + samples.map(function(p){
+          return '<tr><td class="name muted">'+esc(p.model)+'</td><td class="muted">'+esc(p.line||'—')+'</td>'
+          + '<td class="muted">'+esc(p.launch||'—')+'</td><td class="muted">'+esc(p.pack||'—')+'</td>'
+          + '<td class="num muted">'+(p.sessions==null?'—':p.sessions)+'</td>'
+          + '<td class="num muted">'+(p.attend==null?'—':p.attend)+'</td>'
+          + '<td class="num muted">'+(p.rate==null?'—':p.rate+'%')+'</td>'
+          + '<td class="muted">'+esc(p.status||'—')+'</td></tr>';
+        }).join('')
+      + '</tbody></table></div></details></div>';
+  }
+
+  return h;
+}
+
+/* ================= 视图 4：资料库 ================= */
+function vLib(){
+  const cw = libRows();
+  let h = '<div class="hd"><h1>资料库</h1><p>课件库.csv 与 课件资产.csv 逐条核对磁盘；真实存在且字节数大于 0 的文件已复制到 assets/ 并开放下载，'
+    + '磁盘上找不到的显示「缺档」并置灰。</p></div>';
+
+  if(D.miss.length){
+    h += '<div class="tip bad"><b>缺档 ' + D.miss.length + ' 项</b>（不提供下载）'
+      + '<div style="margin-top:6px;font-size:11px;line-height:1.8">'
+      + D.miss.map(function(m){ return '· ' + esc(m.name) + '（' + esc(m.label) + '）：' + esc(m.reason); }).join('<br>')
+      + '</div></div>';
+  }
+
+  h += '<div class="sec">' + secHead('课件与测试卷', cw.length + ' 门', '共 ' + D.courseware.length + ' 门 · 仅真实文件可下载');
+  h += '<div class="twrap"><table class="tbl"><thead><tr><th>课件名称</th><th>分类</th><th class="num">页数</th>'
+    + '<th>版本</th><th>归档</th><th>文件</th></tr></thead><tbody>';
+  if(!cw.length) h += '<tr><td colspan="6"><div class="empty"><b>当前筛选无课件</b></div></td></tr>';
+  cw.forEach(function(c){
+    h += '<tr><td class="name">'+esc(c.name)+'</td><td class="muted">'+esc(c.cat)+'</td>'
+      + '<td class="num">'+(c.pages==null?'—':c.pages)+'</td><td class="muted">'+esc(c.ver||'—')+'</td>'
+      + '<td>'+(c.archived==='已归档'?'<span class="pill p-ok">已归档</span>':'<span class="pill p-mut">'+esc(c.archived||'—')+'</span>')+'</td><td>';
+    if(!c.files.length) h += '<span class="muted">无文件字段</span>';
+    c.files.forEach(function(f){
+      if(f.exist && f.asset){
+        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl">下载 '+esc(f.label)+' · '
+          + (Math.round(f.size/1024)) + ' KB</a> ';
+      }else{
+        h += '<button class="dl" disabled>'+esc(f.label)+' 缺档</button> ';
+      }
+    });
+    h += '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  h += '<div class="sec">' + secHead('课件资产', D.assets.length + ' 条', '课件资产.csv 无文件路径字段 → 全部置灰');
+  h += '<div class="twrap"><table class="tbl"><thead><tr><th>名称</th><th>赋能线</th><th>版本</th><th>更新时间</th>'
+    + '<th>适用对象</th><th>形式</th><th class="num">使用次数</th><th>状态</th><th>文件</th></tr></thead><tbody>'
+    + D.assets.map(function(a){
+        return '<tr><td class="name">'+esc(a.name)+'</td><td>'+esc(a.line)+'</td><td class="muted">'+esc(a.ver)+'</td>'
+        + '<td class="muted">'+esc(a.upd)+'</td><td>'+esc(a.target)+'</td><td>'+esc(a.form)+'</td>'
+        + '<td class="num">'+(a.uses==null?'—':a.uses)+'</td><td>'+esc(a.status)+'</td>'
+        + '<td><button class="dl" disabled>资产 缺档</button></td></tr>';
+      }).join('')
+    + '</tbody></table></div></div>';
+  return h;
+}
+
+/* ================= CSV 导出 ================= */
+function csvCell(v){
+  const s = (v==null) ? '' : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+function toCSV(head, rows){
+  return '\ufeff' + [head.map(csvCell).join(',')].concat(rows.map(function(r){ return r.map(csvCell).join(','); })).join('\r\n');
+}
+function download(name, text){
+  const blob = new Blob([text], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportRoster(){
+  const head = ['姓名','花名','分组','平台','是否外包','是否上岗','入职日期','带教人','当前阶段','培训计划完成率','考核通过率','满意度','上岗质量转化'];
+  const rows = D.roster.map(function(r){
+    const e = ST.roster[r.name] || {};
+    return [r.name, r.nick, r.group, r.platform, r.outsource, r.onboard, e.hire || r.hire, e.teacher || '', e.stage || r.stage,
+      r.plan, r.exam_raw, r.sat, r.qual];
+  });
+  download('花名册_含录入.csv', toCSV(head, rows));
+}
+function exportDaily(){
+  const head = ['日期','姓名','当天内容','时长分钟','状态'];
+  const rows = (ST.daily||[]).slice().sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); })
+    .map(function(r){ return [r.date, r.name, r.content, r.minutes, r.status]; });
+  download('每日学习记录.csv', toCSV(head, rows));
+}
+function exportExam(){
+  const head = ['姓名','花名','平台','考试次数','试卷名','分数','是否通过'];
+  const rows = Object.keys(ST.exam||{}).map(function(n){
+    const r = D.roster.filter(function(x){ return x.name === n; })[0] || {};
+    const e = ST.exam[n];
+    return [n, r.nick||'', r.platform||'', e.times, e.paper, e.score, e.pass];
+  });
+  download('考试成绩.csv', toCSV(head, rows));
+}
+function exportProd(){
+  const head = ['型号','产品线','上线日期','知识包交付日','培训场次','参训人数','测评合格率','状态','责任人','待考人数','来源'];
+  const rows = prodRows().map(function(p){
+    const f = ((ST.prod&&ST.prod.fields)||{})[p.key] || {};
+    return [p.model, p.line, p.launch, p.pack, p.sessions, p.attend, p.rate, p.status, f.owner||'', f.wait||'', p.src];
+  });
+  download('新品上线.csv', toCSV(head, rows));
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('click', function(ev){
+  const t = ev.target.closest('[data-act]');
+  if(!t) return;
+  const act = t.dataset.act;
+  if(act === 'tab'){
+    S.tab = t.dataset.tab; S.person = ''; S.editKey = null; render(); return;
+  }
+  if(act === 'reset'){
+    S.person = ''; S.from = ''; S.to = ''; S.kw = '';
+    $('#f-from').value = ''; $('#f-to').value = ''; $('#f-kw').value = ''; render(); return;
+  }
+  if(act === 'goto'){
+    const el = document.getElementById(t.dataset.to);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  if(act === 'edit-roster'){ S.editKey = 'r:' + t.dataset.name; render(); return; }
+  if(act === 'cancel-edit'){ S.editKey = null; render(); return; }
+  if(act === 'save-roster'){
+    const n = t.dataset.name;
+    const hire = $('#e-hire').value, teacher = $('#e-teacher').value.trim(), stage = $('#e-stage').value.trim();
+    ST.roster[n] = Object.assign(ST.roster[n]||{}, {hire:hire, teacher:teacher, stage:stage});
+    S.editKey = null; save(); return;
+  }
+  if(act === 'edit-exam'){ S.editKey = 'x:' + t.dataset.name; render(); return; }
+  if(act === 'save-exam'){
+    const n = t.dataset.name;
+    const score = $('#x-score').value.trim();
+    ST.exam[n] = {times: $('#x-times').value.trim() || '1', paper: $('#x-paper').value.trim(),
+                  score: score, pass: $('#x-pass').value};
+    S.editKey = null; save(); return;
+  }
+  if(act === 'edit-qc'){ S.editKey = 'q:' + t.dataset.name; render(); return; }
+  if(act === 'save-qc'){
+    const n = t.dataset.name;
+    if(!ST.qcloop) ST.qcloop = {};
+    ST.qcloop[n] = {times: $('#q-times').value.trim(), after: $('#q-score').value.trim()};
+    S.editKey = null; save(); return;
+  }
+  if(act === 'add-daily'){
+    const d = $('#d-date').value, nm = $('#d-name').value, c = $('#d-content').value.trim(),
+          m = $('#d-min').value.trim(), s = $('#d-status').value;
+    if(!d || !c){ toast('日期与当天内容必填'); return; }
+    ST.daily.push({id:'d'+Date.now().toString(36), date:d, name:nm, content:c, minutes:m, status:s});
+    save(); return;
+  }
+  if(act === 'del-daily'){
+    const id = t.dataset.id;
+    ST.daily = ST.daily.filter(function(r){ return r.id !== id; });
+    save(); return;
+  }
+  if(act === 'day-view'){
+    S.day = $('#d-day').value;
+    const out = $('#day-out'); if(out) out.innerHTML = dayView();
+    return;
+  }
+  if(act === 'edit-prodf'){ S.editKey = 'p:' + t.dataset.key; render(); return; }
+  if(act === 'save-prodf'){
+    const kk = t.dataset.key;
+    ST.prod.fields[kk] = Object.assign(ST.prod.fields[kk]||{}, {owner: $('#p-owner').value.trim()});
+    S.editKey = null; save(); return;
+  }
+  if(act === 'edit-wait'){ S.editKey = 'w:' + t.dataset.key; render(); return; }
+  if(act === 'save-wait'){
+    const kk = t.dataset.key;
+    ST.prod.fields[kk] = Object.assign(ST.prod.fields[kk]||{}, {wait: $('#p-wait').value.trim()});
+    S.editKey = null; save(); return;
+  }
+  if(act === 'add-prod'){
+    const model = $('#n-model').value.trim();
+    if(!model){ toast('型号必填'); return; }
+    ST.prod.added.push({
+      id: 'p' + Date.now().toString(36), model: model, line: $('#n-line').value,
+      launch: $('#n-launch').value, pack: $('#n-pack').value,
+      sessions: $('#n-sessions').value, attend: $('#n-attend').value,
+      passRate: $('#n-rate').value, status: $('#n-status').value
+    });
+    save(); return;
+  }
+  if(act === 'del-prod'){
+    const id = t.dataset.id;
+    ST.prod.added = ST.prod.added.filter(function(p){ return p.id !== id; });
+    save(); return;
+  }
+  if(act === 'export-all'){ exportRoster(); return; }
+  if(act === 'export-daily'){ exportDaily(); return; }
+  if(act === 'export-exam'){ exportExam(); return; }
+  if(act === 'export-prod'){ exportProd(); return; }
+  if(act === 'open-drawer'){
+    const c = cfg();
+    $('#c-url').value = c.url || ''; $('#c-key').value = c.key || '';
+    $('#drawer').classList.add('on'); $('#mask').classList.add('on'); badge(); return;
+  }
+  if(act === 'close-drawer'){
+    $('#drawer').classList.remove('on'); $('#mask').classList.remove('on'); return;
+  }
+  if(act === 'save-cfg'){
+    saveCfg({url: $('#c-url').value.trim(), key: $('#c-key').value.trim()});
+    badge(); toast('配置已保存到本机'); return;
+  }
+  if(act === 'push'){ pushCloud(false); return; }
+  if(act === 'pull'){ pullCloud(); return; }
+});
+
+document.addEventListener('change', function(ev){
+  const id = ev.target.id;
+  if(id === 'f-tab'){ S.tab = ev.target.value; S.person = ''; S.editKey = null; render(); }
+  if(id === 'f-person'){ S.person = ev.target.value; render(); }
+  if(id === 'f-from'){ S.from = ev.target.value; render(); }
+  if(id === 'f-to'){ S.to = ev.target.value; render(); }
+});
+document.addEventListener('input', function(ev){
+  if(ev.target.id === 'f-kw'){ S.kw = ev.target.value; clearTimeout(window.__kwT); window.__kwT = setTimeout(render, 220); }
+});
+
+render();
+</script>
+</body>
+</html>
