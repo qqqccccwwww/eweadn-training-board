@@ -209,6 +209,14 @@ details.note code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius
 .drawer .stat{font-size:11.5px;color:var(--mut);line-height:1.9;margin-top:10px;
   border-top:1px dashed rgba(255,255,255,.1);padding-top:10px}
 .drawer .stat b{color:var(--txt)}
+.dlalert{position:fixed;inset:0;display:none;place-items:center;background:rgba(6,8,11,.74);z-index:120;padding:24px}
+.dlalert.on{display:grid}
+.dlbox{width:100%;max-width:480px;background:#141820;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
+.dlbox h4{margin:0 0 10px;font-size:15px;color:#ff6a33}
+.dlbox .msg{margin:0 0 10px;font-size:13px;line-height:1.8;color:#c8ced9}
+.dlbox .dlfile{margin:0 0 16px;font-size:11.5px;color:#7d8798;word-break:break-all}
+.modestat{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.08);font-size:11.5px;color:#8b95a6}
+.modestat b{color:#ff6a33}
 </style>
 </head>
 <body>
@@ -248,6 +256,14 @@ details.note code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius
   <section class="view" id="v-prod"></section>
   <section class="view" id="v-lib"></section>
   <footer id="foot"></footer>
+</div>
+<div class="dlalert" id="dlalert">
+  <div class="dlbox">
+    <h4>该文件线上不可用</h4>
+    <p class="msg">该课件尚未上传到线上存储，本机版可下载，线上版请先在 Supabase Storage 的 courseware 桶上传同名文件后重试</p>
+    <p class="dlfile"></p>
+    <button class="btn pri" data-act="close-dlalert">知道了</button>
+  </div>
 </div>
 <div class="mask" id="mask" data-act="close-drawer"></div>
 <aside class="drawer" id="drawer">
@@ -293,6 +309,103 @@ function toast(msg){
   el.textContent = msg; el.classList.add('on');
   if(toastT) clearTimeout(toastT);
   toastT = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+
+/* ================= 运行模式 + 线上可用性探测 ================= */
+/* MODE: local = file 协议或本机地址，直接读 assets/；online = 真正线上，下载前必须 HEAD 探测 */
+const DL_MSG = '该课件尚未上传到线上存储，本机版可下载，线上版请先在 Supabase Storage 的 courseware 桶上传同名文件后重试';
+const MODE = (function(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const force = q.get('mode');
+    if(force === 'online' || force === 'local') return force;   /* 调试用：?mode=online 可在本机预览线上行为 */
+  }catch(e){}
+  if(location.protocol === 'file:') return 'local';
+  const host = (location.hostname || '').toLowerCase();
+  if(host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '') return 'local';
+  return 'online';
+})();
+const PROBE = {map:{}, done:false, running:false, ok:0, fail:0};
+const PROBE_CONC = 4, PROBE_TIMEOUT = 3000;
+
+function allAssets(){
+  const list = [];
+  D.courseware.forEach(function(c){
+    (c.files||[]).forEach(function(f){ if(f.exist && f.asset) list.push(f); });
+  });
+  return list;
+}
+function probeUrl(u, ms){
+  return new Promise(function(resolve){
+    let done = false, ctl = null;
+    const finish = function(v){ if(!done){ done = true; resolve(v); } };
+    let timer = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(e){} finish(false); }, ms || PROBE_TIMEOUT);
+    try{
+      if(typeof AbortController !== 'undefined') ctl = new AbortController();
+      fetch(u, {method:'HEAD', cache:'no-store', signal: ctl ? ctl.signal : undefined})
+        .then(function(r){
+          clearTimeout(timer);
+          const len = Number(r.headers.get('content-length') || 0);
+          finish(!!r.ok && len > 0);
+        })
+        .catch(function(){ clearTimeout(timer); finish(false); });
+    }catch(e){ clearTimeout(timer); finish(false); }
+  });
+}
+async function probeAll(force){
+  if(MODE !== 'online'){ PROBE.done = true; return; }
+  if(PROBE.running) return;
+  if(PROBE.done && !force) return;
+  PROBE.running = true; PROBE.done = false; PROBE.map = {}; PROBE.ok = 0; PROBE.fail = 0;
+  if(S.tab === 'lib') render();
+  const list = allAssets();
+  let idx = 0, ok = 0, fail = 0;
+  async function worker(){
+    while(idx < list.length){
+      const f = list[idx++];
+      const good = await probeUrl(f.asset, PROBE_TIMEOUT);
+      PROBE.map[f.asset] = good;
+      if(good) ok++; else fail++;
+    }
+  }
+  const ws = [];
+  for(let i = 0; i < Math.min(PROBE_CONC, list.length); i++) ws.push(worker());
+  await Promise.all(ws);
+  PROBE.ok = ok; PROBE.fail = fail; PROBE.done = true; PROBE.running = false;
+  if(S.tab === 'lib'){ render(); }
+  else{ const m = document.getElementById('modestat'); if(m) m.innerHTML = modeStatHTML(); }
+}
+function modeStatHTML(){
+  const n = allAssets().length;
+  if(MODE === 'local'){
+    return '<b>运行模式</b>：本机（' + esc(location.protocol) + '）· 直接读取 assets/ 下载，不做线上探测 · 可下载 ' + n + ' 个文件';
+  }
+  return '<b>运行模式</b>：线上（' + esc(location.host || '未知域名') + '）· 下载前逐文件 HEAD 探测 · 可下载 '
+    + n + ' 个文件 · 线上已上传 <b>' + (PROBE.running ? '探测中…' : (PROBE.done ? PROBE.ok : '未探测')) + '</b> 个';
+}
+function showDlAlert(asset){
+  const box = document.getElementById('dlalert');
+  if(!box){ toast(DL_MSG); return; }
+  const f = box.querySelector('.dlfile');
+  if(f) f.textContent = asset ? ('目标文件：' + asset) : '';
+  box.classList.add('on');
+}
+async function dlCheck(asset){
+  if(!asset) return;
+  toast('正在校验线上文件…');
+  const ok = await probeUrl(asset, PROBE_TIMEOUT);
+  PROBE.map[asset] = ok;
+  if(ok){
+    const a = document.createElement('a');
+    a.href = asset; a.download = '';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('开始下载：' + asset.split('/').pop());
+  }else{
+    PROBE.ok = 0; PROBE.fail = 0;
+    allAssets().forEach(function(f){ if(PROBE.map[f.asset]) PROBE.ok++; else PROBE.fail++; });
+    showDlAlert(asset);
+    if(S.tab === 'lib') render();
+  }
 }
 
 /* ================= 存储 ================= */
@@ -488,7 +601,8 @@ function render(){
     + '配置 Supabase 后自动同步到云端，换设备填同一组配置即可拉取。原始 CSV 只读，页面不回写。'
     + '<div class="srcline">' + D.meta.sources.map(function(s){
         return '<span>'+esc(s.file)+' · '+s.rows+' 行 · '+Math.round(s.bytes/1024)+' KB</span>';
-      }).join('') + '</div>';
+      }).join('') + '</div>'
+    + '<div class="modestat" id="modestat">' + modeStatHTML() + '</div>';
   badge();
 }
 
@@ -1114,7 +1228,31 @@ function vProd(){
 function vLib(){
   const cw = libRows();
   let h = '<div class="hd"><h1>资料库</h1><p>课件库.csv 与 课件资产.csv 逐条核对磁盘；真实存在且字节数大于 0 的文件已复制到 assets/ 并开放下载，'
-    + '磁盘上找不到的显示「缺档」并置灰。</p></div>';
+    + '磁盘上找不到的显示「缺档」并置灰。线上版本会额外探测 assets/ 是否真的传到了托管环境。</p></div>';
+
+  /* 线上可用性状态行 */
+  const allN = allAssets().length;
+  if(MODE === 'local'){
+    h += '<div class="tip" id="libstate"><b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上未探测'
+      + '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为本机模式（' + esc(location.protocol)
+      + '），下载直接读取 assets/，不做线上探测。</div></div>';
+  }else{
+    h += '<div class="tip' + (PROBE.done && PROBE.fail ? ' warn' : '') + '" id="libstate"><b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上已上传 <b>'
+      + (PROBE.done ? PROBE.ok : '…') + '</b> 个'
+      + (PROBE.done ? ('，未上传 <b>' + PROBE.fail + '</b> 个（按钮已置灰）')
+                    : '（正在以 ' + PROBE_CONC + ' 并发探测，单文件超时 ' + (PROBE_TIMEOUT/1000) + ' 秒）')
+      + (PROBE.done ? '　<button class="mini-btn" data-act="reprobe">重新探测</button>' : '')
+      + '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为线上模式（' + esc(location.host || '')
+      + '），点击下载前会再发一次 HEAD 请求确认文件存在且字节数大于 0。</div></div>';
+    if(PROBE.done){
+      const okList = [], missList = [];
+      allAssets().forEach(function(f){ (PROBE.map[f.asset] ? okList : missList).push(f.asset.split('/').pop()); });
+      h += '<div class="tip" id="libsplit" style="margin-top:8px;display:block"><b style="color:#7fe3a0;white-space:nowrap">线上可用（' + okList.length + '）</b>：'
+        + esc(okList.length ? okList.join(' · ') : '暂无')
+        + '<div style="margin-top:6px"><b style="color:#ffb4b4">线上不可用（' + missList.length + '）</b>：'
+        + esc(missList.length ? missList.join(' · ') : '暂无') + '</div></div>';
+    }
+  }
 
   if(D.miss.length){
     h += '<div class="tip bad"><b>缺档 ' + D.miss.length + ' 项</b>（不提供下载）'
@@ -1133,11 +1271,20 @@ function vLib(){
       + '<td>'+(c.archived==='已归档'?'<span class="pill p-ok">已归档</span>':'<span class="pill p-mut">'+esc(c.archived||'—')+'</span>')+'</td><td>';
     if(!c.files.length) h += '<span class="muted">无文件字段</span>';
     c.files.forEach(function(f){
-      if(f.exist && f.asset){
-        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl">下载 '+esc(f.label)+' · '
-          + (Math.round(f.size/1024)) + ' KB</a> ';
-      }else{
+      if(!(f.exist && f.asset)){
         h += '<button class="dl" disabled>'+esc(f.label)+' 缺档</button> ';
+        return;
+      }
+      if(MODE === 'local'){
+        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl" data-asset="'+esc(f.asset)
+          + '" data-label="'+esc(f.label)+'">下载 '+esc(f.label)+' · ' + (Math.round(f.size/1024)) + ' KB</a> ';
+      }else if(!PROBE.done){
+        h += '<button class="dl" disabled>'+esc(f.label)+' 线上探测中…</button> ';
+      }else if(PROBE.map[f.asset]){
+        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl" data-asset="'+esc(f.asset)
+          + '" data-label="'+esc(f.label)+'">下载 '+esc(f.label)+' · ' + (Math.round(f.size/1024)) + ' KB</a> ';
+      }else{
+        h += '<button class="dl" disabled data-miss-asset="'+esc(f.asset)+'">'+esc(f.label)+' 线上未上传</button> ';
       }
     });
     h += '</td></tr>';
@@ -1211,6 +1358,18 @@ document.addEventListener('click', function(ev){
   const t = ev.target.closest('[data-act]');
   if(!t) return;
   const act = t.dataset.act;
+  if(act === 'dl'){
+    const asset = t.dataset.asset || t.getAttribute('href') || '';
+    if(MODE === 'local') return;            /* 本机：直接走浏览器默认下载 */
+    ev.preventDefault();                    /* 线上：先 HEAD 探测再决定下载或提示 */
+    dlCheck(asset);
+    return;
+  }
+  if(act === 'close-dlalert'){
+    const box = document.getElementById('dlalert'); if(box) box.classList.remove('on');
+    return;
+  }
+  if(act === 'reprobe'){ PROBE.done = false; probeAll(true); return; }
   if(act === 'tab'){
     S.tab = t.dataset.tab; S.person = ''; S.editKey = null; render(); return;
   }
@@ -1323,6 +1482,7 @@ document.addEventListener('input', function(ev){
 });
 
 render();
+if(MODE === 'online'){ probeAll(); }
 </script>
 </body>
 </html>
