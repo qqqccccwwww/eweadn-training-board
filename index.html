@@ -215,6 +215,18 @@ details.note code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius
 .dlbox h4{margin:0 0 10px;font-size:15px;color:#ff6a33}
 .dlbox .msg{margin:0 0 10px;font-size:13px;line-height:1.8;color:#c8ced9}
 .dlbox .dlfile{margin:0 0 16px;font-size:11.5px;color:#7d8798;word-break:break-all}
+.dlcard{width:100%;max-width:520px;background:#141820;border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
+.dlcard h4{margin:0 0 8px;font-size:15px;color:#ff6a33}
+.dlcard h4.ok{color:#7fe3a0}
+.dlcard h4.bad{color:#ff8080}
+.dp-name{margin:0 0 12px;font-size:12.5px;color:#c8ced9;word-break:break-all}
+.dpbar{height:8px;border-radius:6px;background:#0e1219;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.dpbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff5019,#ff8a4d);transition:width .16s linear}
+.dp-meta{margin-top:8px;font-size:11.5px;color:#8b95a6;line-height:1.7}
+.dp-err{margin-top:8px;font-size:12px;color:#ffb4b4;line-height:1.7;word-break:break-all;display:none}
+.dp-err.on{display:block}
+.dp-btns{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.dl.warnbtn{border-color:rgba(255,138,77,.5);color:#ffb98a}
 .modestat{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.08);font-size:11.5px;color:#8b95a6}
 .modestat b{color:#ff6a33}
 </style>
@@ -263,6 +275,20 @@ details.note code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius
     <p class="msg">该课件尚未上传到线上存储，本机版可下载，线上版请先在 Supabase Storage 的 courseware 桶上传同名文件后重试</p>
     <p class="dlfile"></p>
     <button class="btn pri" data-act="close-dlalert">知道了</button>
+  </div>
+</div>
+<div class="dlalert" id="dlprog">
+  <div class="dlcard">
+    <h4 id="dp-title">正在下载</h4>
+    <p class="dp-name" id="dp-name"></p>
+    <div class="dpbar"><i id="dp-bar"></i></div>
+    <div class="dp-meta" id="dp-meta"></div>
+    <div class="dp-err" id="dp-err"></div>
+    <div class="dp-btns">
+      <button class="btn pri" id="dp-retry" data-act="retry-dl" style="display:none">重试</button>
+      <button class="btn" id="dp-cancel" data-act="cancel-dl" style="display:none">取消</button>
+      <button class="btn" id="dp-close" data-act="close-dlprog" style="display:none">关闭</button>
+    </div>
   </div>
 </div>
 <div class="mask" id="mask" data-act="close-drawer"></div>
@@ -325,8 +351,9 @@ const MODE = (function(){
   if(host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '') return 'local';
   return 'online';
 })();
-const PROBE = {map:{}, done:false, running:false, ok:0, fail:0};
-const PROBE_CONC = 4, PROBE_TIMEOUT = 3000;
+const PROBE = {map:{}, state:{}, done:false, running:false, ok:0, miss:0, err:0, total:0, finished:0, lastErr:''};
+const PROBE_CONC = 4, PROBE_TIMEOUT = 3000, PROBE_RETRY_DELAY = 700;
+/* 探测结论只有三种：ok=已上传 / miss=HTTP 404 未上传 / err=网络异常或超时（可重试，绝不算作已上传） */
 
 function allAssets(){
   const list = [];
@@ -335,53 +362,133 @@ function allAssets(){
   });
   return list;
 }
-function probeUrl(u, ms){
+function probeOnce(u, ms){
   return new Promise(function(resolve){
     let done = false, ctl = null;
-    const finish = function(v){ if(!done){ done = true; resolve(v); } };
-    let timer = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(e){} finish(false); }, ms || PROBE_TIMEOUT);
+    const fin = function(v){ if(!done){ done = true; resolve(v); } };
+    const timer = setTimeout(function(){
+      try{ if(ctl) ctl.abort(); }catch(e){}
+      fin({status:'err', code:0, reason:'超时 ' + (Math.round((ms || PROBE_TIMEOUT) / 100) / 10) + ' 秒无响应'});
+    }, ms || PROBE_TIMEOUT);
     try{
       if(typeof AbortController !== 'undefined') ctl = new AbortController();
       fetch(u, {method:'HEAD', cache:'no-store', signal: ctl ? ctl.signal : undefined})
         .then(function(r){
           clearTimeout(timer);
           const len = Number(r.headers.get('content-length') || 0);
-          finish(!!r.ok && len > 0);
+          if(r.status === 404 || r.status === 410) fin({status:'miss', code:r.status, reason:'HTTP ' + r.status + '（文件未上传）'});
+          else if(!r.ok) fin({status:'err', code:r.status, reason:'HTTP ' + r.status});
+          else if(!(len > 0)) fin({status:'err', code:r.status, reason:'content-length 为空，无法确认文件'});
+          else fin({status:'ok', code:r.status, len:len});
         })
-        .catch(function(){ clearTimeout(timer); finish(false); });
-    }catch(e){ clearTimeout(timer); finish(false); }
+        .catch(function(e){
+          clearTimeout(timer);
+          const why = (e && e.name === 'AbortError') ? '请求中断或超时' : ('网络异常（' + ((e && e.message) || 'fetch 失败') + '）');
+          fin({status:'err', code:0, reason:why});
+        });
+    }catch(e){ clearTimeout(timer); fin({status:'err', code:0, reason:'fetch 不可用'}); }
   });
 }
+async function probeAsset(u){
+  let r = await probeOnce(u, PROBE_TIMEOUT);
+  if(r.status === 'err'){
+    /* 瞬时抖动误判：自动重试 1 次再定结论 */
+    await new Promise(function(z){ setTimeout(z, PROBE_RETRY_DELAY); });
+    const r2 = await probeOnce(u, PROBE_TIMEOUT);
+    if(r2.status === 'err') r2.retried = true;
+    return r2;
+  }
+  return r;
+}
+function recountProbe(){
+  let ok = 0, miss = 0, err = 0;
+  allAssets().forEach(function(f){
+    const st = PROBE.state[f.asset];
+    if(st === 'ok') ok++;
+    else if(st === 'err') err++;
+    else miss++;
+  });
+  PROBE.ok = ok; PROBE.miss = miss; PROBE.err = err;
+}
 async function probeAll(force){
-  if(MODE !== 'online'){ PROBE.done = true; return; }
+  if(MODE !== 'online'){ PROBE.done = true; PROBE.running = false; return; }
   if(PROBE.running) return;
   if(PROBE.done && !force) return;
-  PROBE.running = true; PROBE.done = false; PROBE.map = {}; PROBE.ok = 0; PROBE.fail = 0;
-  if(S.tab === 'lib') render();
+  PROBE.running = true; PROBE.done = false;
+  PROBE.map = {}; PROBE.state = {}; PROBE.ok = 0; PROBE.miss = 0; PROBE.err = 0; PROBE.lastErr = '';
   const list = allAssets();
-  let idx = 0, ok = 0, fail = 0;
+  PROBE.total = list.length; PROBE.finished = 0;
+  if(S.tab === 'lib') render();
+  let idx = 0, ok = 0, miss = 0, err = 0;
+  const stateMap = {}, okMap = {};
   async function worker(){
     while(idx < list.length){
       const f = list[idx++];
-      const good = await probeUrl(f.asset, PROBE_TIMEOUT);
-      PROBE.map[f.asset] = good;
-      if(good) ok++; else fail++;
+      let r;
+      try{ r = await probeAsset(f.asset); }
+      catch(e){ r = {status:'err', code:0, reason:'探测异常：' + ((e && e.message) || e)}; }
+      if(r.status === 'ok') ok++;
+      else if(r.status === 'miss') miss++;
+      else err++;
+      stateMap[f.asset] = r.status;
+      okMap[f.asset] = (r.status === 'ok');
+      PROBE.state = Object.assign({}, stateMap);
+      PROBE.map = Object.assign({}, okMap);
+      PROBE.ok = ok; PROBE.miss = miss; PROBE.err = err;
+      PROBE.finished++;
+      if(S.tab === 'lib'){ const st = document.getElementById('libstate'); if(st) st.innerHTML = libStateHTML(); }
     }
   }
-  const ws = [];
-  for(let i = 0; i < Math.min(PROBE_CONC, list.length); i++) ws.push(worker());
-  await Promise.all(ws);
-  PROBE.ok = ok; PROBE.fail = fail; PROBE.done = true; PROBE.running = false;
-  if(S.tab === 'lib'){ render(); }
-  else{ const m = document.getElementById('modestat'); if(m) m.innerHTML = modeStatHTML(); }
+  try{
+    const ws = [];
+    for(let i = 0; i < Math.min(PROBE_CONC, list.length); i++) ws.push(worker());
+    await Promise.all(ws);
+  }catch(e){
+    PROBE.lastErr = (e && e.message) || String(e);
+    console.warn('probe aborted', e);
+  }finally{
+    /* 无论全部成功、部分失败还是异常中断，都必须复位状态栏，不能停在「正在探测…」 */
+    PROBE.state = Object.assign({}, stateMap);
+    PROBE.map = Object.assign({}, okMap);
+    PROBE.ok = ok; PROBE.miss = miss; PROBE.err = err;
+    PROBE.finished = list.length;
+    PROBE.done = true; PROBE.running = false;
+    try{
+      if(S.tab === 'lib') render();
+      else { const m = document.getElementById('modestat'); if(m) m.innerHTML = modeStatHTML(); }
+    }catch(e){ console.warn('probe render fail', e); }
+  }
 }
 function modeStatHTML(){
   const n = allAssets().length;
   if(MODE === 'local'){
     return '<b>运行模式</b>：本机（' + esc(location.protocol) + '）· 直接读取 assets/ 下载，不做线上探测 · 可下载 ' + n + ' 个文件';
   }
+  let probeTxt;
+  if(PROBE.running) probeTxt = '探测中（' + PROBE.finished + ' / ' + PROBE.total + '）';
+  else if(PROBE.done) probeTxt = '已上传 <b>' + PROBE.ok + '</b> / 未上传 <b>' + PROBE.miss + '</b>' + (PROBE.err ? ' / 探测失败 <b>' + PROBE.err + '</b>（可重试）' : '');
+  else probeTxt = '未探测';
   return '<b>运行模式</b>：线上（' + esc(location.host || '未知域名') + '）· 下载前逐文件 HEAD 探测 · 可下载 '
-    + n + ' 个文件 · 线上已上传 <b>' + (PROBE.running ? '探测中…' : (PROBE.done ? PROBE.ok : '未探测')) + '</b> 个';
+    + n + ' 个文件 · 线上' + probeTxt;
+}
+function libStateHTML(){
+  const allN = allAssets().length;
+  if(MODE === 'local'){
+    return '<b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上未探测'
+      + '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为本机模式（' + esc(location.protocol)
+      + '），下载直接读取 assets/，不做线上探测。</div>';
+  }
+  if(!PROBE.done){
+    return '<b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / <b>正在探测</b>'
+      + '（' + PROBE_CONC + ' 并发探测，已完成 ' + PROBE.finished + ' / ' + PROBE.total + '，单文件超时 ' + (PROBE_TIMEOUT / 1000) + ' 秒）';
+  }
+  let out = '<b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上已上传 <b>' + PROBE.ok + '</b> 个'
+    + '，未上传 <b>' + PROBE.miss + '</b> 个';
+  if(PROBE.err) out += '，探测失败 <b>' + PROBE.err + '</b> 个（可重试）';
+  out += '　<button class="mini-btn" data-act="reprobe">重新探测</button>';
+  out += '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为线上模式（' + esc(location.host || '')
+    + '），点击下载会先 HEAD 探测，再取二进制用 Blob 保存，不会跳转到在线预览页。</div>';
+  return out;
 }
 function showDlAlert(asset){
   const box = document.getElementById('dlalert');
@@ -390,24 +497,150 @@ function showDlAlert(asset){
   if(f) f.textContent = asset ? ('目标文件：' + asset) : '';
   box.classList.add('on');
 }
-async function dlCheck(asset){
-  if(!asset) return;
-  toast('正在校验线上文件…');
-  const ok = await probeUrl(asset, PROBE_TIMEOUT);
-  PROBE.map[asset] = ok;
-  if(ok){
-    const a = document.createElement('a');
-    a.href = asset; a.download = '';
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('开始下载：' + asset.split('/').pop());
+/* ---------- 统一下载通道：fetch 取二进制 → Blob → a[download] 落盘（不跳在线预览） ---------- */
+const DL = {asset:'', name:'', ctl:null, busy:false, lastErr:''};
+function dlEl(id){ return document.getElementById(id); }
+function fmtBytes(n){
+  if(n == null || n < 0) return '—';
+  if(n < 1024) return n + ' B';
+  if(n < 1048576) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function showDlProg(name){
+  const box = dlEl('dlprog'); if(!box) return;
+  const t = dlEl('dp-title'); if(t){ t.className = ''; t.textContent = '正在下载'; }
+  const nm = dlEl('dp-name'); if(nm) nm.textContent = '目标文件：' + name;
+  const bar = dlEl('dp-bar'); if(bar){ bar.style.width = '0%'; bar.style.opacity = '1'; }
+  const meta = dlEl('dp-meta'); if(meta) meta.textContent = '正在建立连接…';
+  const er = dlEl('dp-err'); if(er){ er.classList.remove('on'); er.textContent = ''; }
+  const rt = dlEl('dp-retry'); if(rt) rt.style.display = 'none';
+  const cl = dlEl('dp-close'); if(cl) cl.style.display = 'none';
+  const cc = dlEl('dp-cancel'); if(cc) cc.style.display = '';
+  box.classList.add('on');
+}
+function setProg(recv, total){
+  const bar = dlEl('dp-bar'), meta = dlEl('dp-meta');
+  if(!bar || !meta) return;
+  if(total > 0){
+    const pct = Math.min(100, Math.max(0, Math.round(recv / total * 100)));
+    bar.style.width = pct + '%';
+    meta.textContent = pct + '% · ' + fmtBytes(recv) + ' / ' + fmtBytes(total);
   }else{
-    PROBE.ok = 0; PROBE.fail = 0;
-    allAssets().forEach(function(f){ if(PROBE.map[f.asset]) PROBE.ok++; else PROBE.fail++; });
-    showDlAlert(asset);
-    if(S.tab === 'lib') render();
+    bar.style.width = '100%'; bar.style.opacity = '.35';
+    meta.textContent = '已接收 ' + fmtBytes(recv) + '（服务端未给出总长度）';
   }
 }
-
+function dlFail(reason){
+  const t = dlEl('dp-title'); if(t){ t.className = 'bad'; t.textContent = '下载失败'; }
+  const er = dlEl('dp-err'); if(er){ er.classList.add('on'); er.textContent = '失败原因：' + reason; }
+  const rt = dlEl('dp-retry'); if(rt) rt.style.display = '';
+  const cc = dlEl('dp-cancel'); if(cc) cc.style.display = 'none';
+  const cl = dlEl('dp-close'); if(cl) cl.style.display = '';
+  const box = dlEl('dlprog'); if(box) box.classList.add('on');
+  DL.busy = false; DL.lastErr = reason;
+}
+function dlOk(size, name){
+  const t = dlEl('dp-title'); if(t){ t.className = 'ok'; t.textContent = '已保存到本机'; }
+  const meta = dlEl('dp-meta');
+  if(meta) meta.textContent = (size >= 0) ? (name + ' · ' + fmtBytes(size) + '（' + size + ' 字节）')
+                                          : (name + ' · 已交给浏览器保存');
+  const bar = dlEl('dp-bar'); if(bar){ bar.style.width = '100%'; bar.style.opacity = '1'; }
+  const cc = dlEl('dp-cancel'); if(cc) cc.style.display = 'none';
+  const rt = dlEl('dp-retry'); if(rt) rt.style.display = 'none';
+  const cl = dlEl('dp-close'); if(cl) cl.style.display = '';
+  const box = dlEl('dlprog'); if(box) box.classList.add('on');
+  DL.busy = false;
+}
+function closeDlProg(){
+  const box = dlEl('dlprog'); if(box) box.classList.remove('on');
+  if(DL.ctl){ try{ DL.ctl.abort(); }catch(e){} DL.ctl = null; }
+  DL.busy = false;
+}
+function nativeSave(url, name){
+  const a = document.createElement('a');
+  a.href = url; a.download = name || ''; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ a.remove(); }, 1200);
+}
+/* 本机 file: 模式下浏览器不允许 fetch 读本地文件，只能交给下载通道；如实告知无法校验落盘 */
+function dlHandoff(name){
+  const t = dlEl('dp-title'); if(t){ t.className = 'ok'; t.textContent = '已交给浏览器保存'; }
+  const meta = dlEl('dp-meta');
+  if(meta) meta.textContent = name + ' · 本机模式（file:）· 请在浏览器下载列表核对文件';
+  const bar = dlEl('dp-bar'); if(bar){ bar.style.width = '100%'; bar.style.opacity = '1'; }
+  const cc = dlEl('dp-cancel'); if(cc) cc.style.display = 'none';
+  const rt = dlEl('dp-retry'); if(rt) rt.style.display = 'none';
+  const cl = dlEl('dp-close'); if(cl) cl.style.display = '';
+  const box = dlEl('dlprog'); if(box) box.classList.add('on');
+  DL.busy = false;
+}
+async function fetchAndSave(url, name){
+  DL.busy = true; DL.asset = url; DL.name = name; DL.lastErr = '';
+  showDlProg(name);
+  /* 唯一入口：本机 file: 下 fetch 读本地文件必然被浏览器拒绝（还会污染控制台），
+     因此同一入口内直接交给浏览器下载通道；线上则一律 fetch → Blob → a[download] 强制落盘 */
+  if(location.protocol === 'file:'){
+    setTimeout(function(){
+      try{ nativeSave(url, name); dlHandoff(name); toast('本机模式：已交给浏览器保存 ' + name); }
+      catch(e){ dlFail((e && e.message) || '本机保存失败'); }
+    }, 30);
+    return;
+  }
+  let ctl = null;
+  try{
+    if(typeof AbortController !== 'undefined'){ ctl = new AbortController(); DL.ctl = ctl; }
+    const resp = await fetch(url, {cache:'no-store', signal: ctl ? ctl.signal : undefined});
+    if(!resp.ok) throw new Error('服务端返回 HTTP ' + resp.status);
+    const total = Number(resp.headers.get('content-length') || 0);
+    let recv = 0;
+    const chunks = [];
+    if(resp.body && typeof resp.body.getReader === 'function'){
+      const reader = resp.body.getReader();
+      for(;;){
+        const step = await reader.read();
+        if(step.done) break;
+        if(step.value && step.value.length){ chunks.push(step.value); recv += step.value.length; setProg(recv, total); }
+      }
+    }else{
+      const buf = await resp.arrayBuffer();
+      chunks.push(new Uint8Array(buf)); recv = buf.byteLength; setProg(recv, total);
+    }
+    const blob = new Blob(chunks, {type: resp.headers.get('content-type') || 'application/octet-stream'});
+    if(!blob.size) throw new Error('取到的内容为空（0 字节）');
+    if(total && blob.size !== total) throw new Error('字节数不一致：收到 ' + blob.size + ' 字节，应为 ' + total + ' 字节');
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(href); a.remove(); }, 5000);
+    dlOk(blob.size, name);
+    if(MODE === 'online'){ PROBE.map[url] = true; PROBE.state[url] = 'ok'; recountProbe(); }
+    toast('已保存：' + name + ' · ' + fmtBytes(blob.size));
+  }catch(e){
+    const aborted = !!(e && e.name === 'AbortError');
+    const reason = aborted ? '已取消或请求超时中断' : ((e && e.message) || '网络错误');
+    dlFail(reason);
+  }finally{
+    DL.ctl = null;
+  }
+}
+async function saveAsset(asset, label){
+  if(!asset) return;
+  if(DL.busy){ toast('已有下载进行中'); return; }
+  const raw = asset.split('/').pop().split('?')[0];
+  let name = raw;
+  try{ name = decodeURIComponent(raw); }catch(e){ name = raw; }
+  if(!name) name = (label || 'download');
+  if(MODE === 'online'){
+    const r = await probeAsset(asset);
+    PROBE.map[asset] = (r.status === 'ok');
+    PROBE.state[asset] = r.status;
+    recountProbe();
+    if(r.status === 'miss'){ showDlAlert(asset); if(S.tab === 'lib') render(); return; }
+    if(r.status === 'err'){ dlFail('下载前探测未通过：' + r.reason + '（可重试）'); return; }
+  }
+  await fetchAndSave(asset, name);
+}
 /* ================= 存储 ================= */
 function blank(){ return {roster:{}, exam:{}, daily:[], prod:{added:[], fields:{}}, rev:1, updated:''}; }
 let ST = (function(){
@@ -1230,28 +1463,22 @@ function vLib(){
   let h = '<div class="hd"><h1>资料库</h1><p>课件库.csv 与 课件资产.csv 逐条核对磁盘；真实存在且字节数大于 0 的文件已复制到 assets/ 并开放下载，'
     + '磁盘上找不到的显示「缺档」并置灰。线上版本会额外探测 assets/ 是否真的传到了托管环境。</p></div>';
 
-  /* 线上可用性状态行 */
-  const allN = allAssets().length;
-  if(MODE === 'local'){
-    h += '<div class="tip" id="libstate"><b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上未探测'
-      + '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为本机模式（' + esc(location.protocol)
-      + '），下载直接读取 assets/，不做线上探测。</div></div>';
-  }else{
-    h += '<div class="tip' + (PROBE.done && PROBE.fail ? ' warn' : '') + '" id="libstate"><b>线上可用性</b>：本机可下载 <b>' + allN + '</b> 个 / 线上已上传 <b>'
-      + (PROBE.done ? PROBE.ok : '…') + '</b> 个'
-      + (PROBE.done ? ('，未上传 <b>' + PROBE.fail + '</b> 个（按钮已置灰）')
-                    : '（正在以 ' + PROBE_CONC + ' 并发探测，单文件超时 ' + (PROBE_TIMEOUT/1000) + ' 秒）')
-      + (PROBE.done ? '　<button class="mini-btn" data-act="reprobe">重新探测</button>' : '')
-      + '<div style="margin-top:5px;font-size:11px;color:var(--dim)">当前为线上模式（' + esc(location.host || '')
-      + '），点击下载前会再发一次 HEAD 请求确认文件存在且字节数大于 0。</div></div>';
-    if(PROBE.done){
-      const okList = [], missList = [];
-      allAssets().forEach(function(f){ (PROBE.map[f.asset] ? okList : missList).push(f.asset.split('/').pop()); });
-      h += '<div class="tip" id="libsplit" style="margin-top:8px;display:block"><b style="color:#7fe3a0;white-space:nowrap">线上可用（' + okList.length + '）</b>：'
-        + esc(okList.length ? okList.join(' · ') : '暂无')
-        + '<div style="margin-top:6px"><b style="color:#ffb4b4">线上不可用（' + missList.length + '）</b>：'
-        + esc(missList.length ? missList.join(' · ') : '暂无') + '</div></div>';
-    }
+  /* 线上可用性状态行：探测结束后三种结论分开列 */
+  h += '<div class="tip' + (PROBE.done && (PROBE.miss || PROBE.err) ? ' warn' : '') + '" id="libstate">' + libStateHTML() + '</div>';
+  if(MODE === 'online' && PROBE.done){
+    const okList = [], missList = [], errList = [];
+    allAssets().forEach(function(f){
+      const st = PROBE.state[f.asset];
+      if(st === 'ok') okList.push(f.asset.split('/').pop());
+      else if(st === 'err') errList.push(f.asset.split('/').pop());
+      else missList.push(f.asset.split('/').pop());
+    });
+    h += '<div class="tip" id="libsplit" style="margin-top:8px;display:block"><b style="color:#7fe3a0;white-space:nowrap">线上可用（' + okList.length + '）</b>：'
+      + esc(okList.length ? okList.join(' · ') : '暂无')
+      + '<div style="margin-top:6px"><b style="color:#ffb4b4">线上未上传（' + missList.length + '）</b>：'
+      + esc(missList.length ? missList.join(' · ') : '暂无') + '</div>'
+      + '<div style="margin-top:6px"><b style="color:#ffb98a">探测失败·可重试（' + errList.length + '）</b>：'
+      + esc(errList.length ? errList.join(' · ') : '暂无') + '</div></div>';
   }
 
   if(D.miss.length){
@@ -1275,16 +1502,16 @@ function vLib(){
         h += '<button class="dl" disabled>'+esc(f.label)+' 缺档</button> ';
         return;
       }
-      if(MODE === 'local'){
-        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl" data-asset="'+esc(f.asset)
-          + '" data-label="'+esc(f.label)+'">下载 '+esc(f.label)+' · ' + (Math.round(f.size/1024)) + ' KB</a> ';
-      }else if(!PROBE.done){
+      const st = (MODE === 'local') ? 'ok' : (!PROBE.done ? 'pending' : (PROBE.state[f.asset] || 'miss'));
+      const sizeTxt = (Math.round(f.size/1024)) + ' KB';
+      if(st === 'pending'){
         h += '<button class="dl" disabled>'+esc(f.label)+' 线上探测中…</button> ';
-      }else if(PROBE.map[f.asset]){
-        h += '<a class="dl" href="'+esc(f.asset)+'" download data-act="dl" data-asset="'+esc(f.asset)
-          + '" data-label="'+esc(f.label)+'">下载 '+esc(f.label)+' · ' + (Math.round(f.size/1024)) + ' KB</a> ';
-      }else{
+      }else if(st === 'miss'){
         h += '<button class="dl" disabled data-miss-asset="'+esc(f.asset)+'">'+esc(f.label)+' 线上未上传</button> ';
+      }else if(st === 'err'){
+        h += '<button class="dl warnbtn" data-act="reprobe-one" data-asset="'+esc(f.asset)+'" data-label="'+esc(f.label)+'">'+esc(f.label)+' 探测失败·可重试</button> ';
+      }else{
+        h += '<button class="dl" data-act="dl" data-asset="'+esc(f.asset)+'" data-label="'+esc(f.label)+'">下载 '+esc(f.label)+' · ' + sizeTxt + '</button> ';
       }
     });
     h += '</td></tr>';
@@ -1359,17 +1586,34 @@ document.addEventListener('click', function(ev){
   if(!t) return;
   const act = t.dataset.act;
   if(act === 'dl'){
-    const asset = t.dataset.asset || t.getAttribute('href') || '';
-    if(MODE === 'local') return;            /* 本机：直接走浏览器默认下载 */
-    ev.preventDefault();                    /* 线上：先 HEAD 探测再决定下载或提示 */
-    dlCheck(asset);
+    ev.preventDefault();
+    saveAsset(t.dataset.asset || '', t.dataset.label || '');
     return;
   }
+  if(act === 'reprobe-one'){
+    const a = t.dataset.asset;
+    if(!a) return;
+    PROBE.state[a] = 'pending'; PROBE.map[a] = false;
+    if(S.tab === 'lib') render();
+    probeAsset(a).then(function(r){
+      PROBE.state[a] = r.status; PROBE.map[a] = (r.status === 'ok');
+      recountProbe();
+      if(S.tab === 'lib') render();
+      toast(r.status === 'ok' ? '探测通过：文件已在线上' : (r.status === 'miss' ? '仍未上传：HTTP ' + r.code : '探测失败：' + r.reason));
+    }).catch(function(e){
+      PROBE.state[a] = 'err'; PROBE.map[a] = false; recountProbe();
+      if(S.tab === 'lib') render();
+    });
+    return;
+  }
+  if(act === 'close-dlprog'){ closeDlProg(); return; }
+  if(act === 'retry-dl'){ if(DL.asset){ const a = DL.asset, n = DL.name; DL.busy = false; saveAsset(a, n); } return; }
+  if(act === 'cancel-dl'){ if(DL.ctl){ try{ DL.ctl.abort(); }catch(e){} } return; }
   if(act === 'close-dlalert'){
     const box = document.getElementById('dlalert'); if(box) box.classList.remove('on');
     return;
   }
-  if(act === 'reprobe'){ PROBE.done = false; probeAll(true); return; }
+  if(act === 'reprobe'){ probeAll(true); return; }
   if(act === 'tab'){
     S.tab = t.dataset.tab; S.person = ''; S.editKey = null; render(); return;
   }
