@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>客服培训业务台 · 新人上手 / 质检专项 / 新品上线</title>
@@ -1825,6 +1826,247 @@ document.addEventListener('input', function(ev){
 
 render();
 if(MODE === 'online'){ probeAll(); }
+
+/* ================= 资料库上传模块 v1：本机存储 + 硬限制，自包含不改既有渲染 ================= */
+(function(){
+  var MAX_FILE = 100 * 1024 * 1024;          /* 单文件上限 100 MB */
+  var MAX_TOTAL = 1024 * 1024 * 1024;        /* 累计上限 1 GB */
+  var TYPES = {pptx:'课件',ppt:'课件',docx:'文档',doc:'文档',xlsx:'表格',xls:'表格',pdf:'PDF',mp4:'视频',mov:'视频',png:'图片',jpg:'图片',jpeg:'图片',gif:'图片',zip:'压缩包',rar:'压缩包',md:'文本',csv:'数据',txt:'文本'};
+  var ACCEPT = '.pptx,.ppt,.docx,.doc,.xlsx,.xls,.pdf,.mp4,.mov,.png,.jpg,.jpeg,.gif,.zip,.rar,.md,.csv,.txt';
+  var DB = null, FILES = [], LASTMSG = '', SORTDESC = true;
+
+  function q(id){ return document.getElementById(id); }
+  function ext(n){ var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
+  function fsz(n){
+    n = Number(n) || 0;
+    if(n < 1024) return n + ' B';
+    if(n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if(n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function tsStr(t){ try{ return new Date(t).toLocaleString('zh-CN', {hour12:false}); }catch(e){ return ''; } }
+  function toast(msg){ try{ if(typeof window.toast === 'function'){ window.toast(msg); return; } }catch(e){} console.log('[toast]', msg); }
+
+  function openDB(){
+    return new Promise(function(res, rej){
+      if(!window.indexedDB){ rej(new Error('当前浏览器不支持 IndexedDB')); return; }
+      var r = indexedDB.open('eweadn_board_files', 1);
+      r.onupgradeneeded = function(){
+        var db = r.result;
+        if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', {keyPath:'id'});
+        if(!db.objectStoreNames.contains('blob')) db.createObjectStore('blob', {keyPath:'id'});
+      };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error || new Error('打开本机存储失败')); };
+    });
+  }
+
+  function loadAll(){
+    return new Promise(function(res){
+      var out = [];
+      var req = DB.transaction('meta', 'readonly').objectStore('meta').openCursor();
+      req.onsuccess = function(){
+        var c = req.result;
+        if(c){ out.push(c.value); c.continue(); }
+        else { out.sort(function(a,b){ return b.ts - a.ts; }); res(out); }
+      };
+      req.onerror = function(){ res(out); };
+    });
+  }
+  function putFile(meta, blob){
+    return new Promise(function(res, rej){
+      var t = DB.transaction(['meta','blob'], 'readwrite');
+      t.objectStore('meta').put(meta);
+      t.objectStore('blob').put({id: meta.id, blob: blob});
+      t.oncomplete = function(){ res(true); };
+      t.onerror = function(){ rej(t.error || new Error('写入本机存储失败')); };
+    });
+  }
+  function getBlob(id){
+    return new Promise(function(res){
+      var r = DB.transaction('blob', 'readonly').objectStore('blob').get(id);
+      r.onsuccess = function(){ res(r.result ? r.result.blob : null); };
+      r.onerror = function(){ res(null); };
+    });
+  }
+  function delFile(id){
+    return new Promise(function(res){
+      var t = DB.transaction(['meta','blob'], 'readwrite');
+      t.objectStore('meta').delete(id);
+      t.objectStore('blob').delete(id);
+      t.oncomplete = function(){ res(true); };
+      t.onerror = function(){ res(false); };
+    });
+  }
+
+  function usedBytes(){
+    var n = 0;
+    FILES.forEach(function(f){ n += Number(f.size) || 0; });
+    return n;
+  }
+
+  function panelHTML(){
+    var btnStyle = 'border:0;border-radius:999px;background:#FF5019;color:#fff;font-size:13px;font-weight:600;padding:9px 16px;cursor:pointer';
+    return ''
+      + '<div style="margin-top:26px;border:1px solid #262a33;border-radius:14px;padding:16px 18px;background:#14161B">'
+      +   '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
+      +     '<div style="font-weight:700;font-size:15px;color:#ffffff">上传资料</div>'
+      +     '<button data-up="pick" style="' + btnStyle + '">选择文件上传</button>'
+      +     '<span style="font-size:12px;color:#9aa2ad">单文件上限 <b>100 MB</b>，累计上限 <b>1 GB</b>，超限直接拦截并说明原因</span>'
+      +   '</div>'
+      +   '<div style="margin-top:8px;font-size:12px;color:#9aa2ad;line-height:1.7">'
+      +     '支持 pptx / ppt / docx / doc / xlsx / xls / pdf / mp4 / mov / png / jpg / gif / zip / rar / md / csv / txt。'
+      +     '文件保存在本浏览器（IndexedDB），本设备随时可下载；换设备需在原设备下载后重新上传。删除后不可恢复。'
+      +   '</div>'
+      +   '<div style="margin-top:12px;height:8px;border-radius:999px;background:#202430;overflow:hidden">'
+      +     '<div id="up-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#ff6a33,#ff5019)"></div>'
+      +   '</div>'
+      +   '<div id="up-use" style="margin-top:6px;font-size:12px;color:#c3c8d0"></div>'
+      +   '<div id="up-msg" style="margin-top:10px;font-size:12px;line-height:1.8;display:none"></div>'
+      +   '<input type="file" id="up-input" multiple accept="' + ACCEPT + '" style="display:none">'
+      +   '<div id="up-list" style="margin-top:14px"></div>'
+      + '</div>';
+  }
+
+  function refresh(){
+    var use = q('up-use'), fill = q('up-fill'), listEl = q('up-list'), msgEl = q('up-msg');
+    if(!use || !listEl) return;
+    var u = usedBytes();
+    use.innerHTML = '已上传 <b>' + FILES.length + '</b> 个文件，占用 <b>' + fsz(u) + '</b> / 上限 1 GB（' + (u / MAX_TOTAL * 100).toFixed(1) + '%）';
+    if(fill) fill.style.width = Math.min(100, u / MAX_TOTAL * 100).toFixed(2) + '%';
+
+    if(msgEl){
+      if(LASTMSG){ msgEl.style.display = 'block'; msgEl.innerHTML = LASTMSG; }
+      else { msgEl.style.display = 'none'; msgEl.innerHTML = ''; }
+    }
+
+    if(!FILES.length){
+      listEl.innerHTML = '<div style="font-size:12px;color:#9ca3af;padding:8px 0">还没有上传任何文件。点「选择文件上传」添加课件、表格或录屏。</div>';
+      return;
+    }
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>'
+      + '<th style="text-align:left;padding:8px 6px;border-bottom:1px solid #262a33;color:#9aa2ad;font-weight:600">文件名</th>'
+      + '<th style="text-align:left;padding:8px 6px;border-bottom:1px solid #262a33;color:#9aa2ad;font-weight:600;width:70px">类型</th>'
+      + '<th style="text-align:right;padding:8px 6px;border-bottom:1px solid #262a33;color:#9aa2ad;font-weight:600;width:90px">大小</th>'
+      + '<th style="text-align:left;padding:8px 6px;border-bottom:1px solid #262a33;color:#9aa2ad;font-weight:600;width:150px">上传时间</th>'
+      + '<th style="text-align:right;padding:8px 6px;border-bottom:1px solid #262a33;color:#9aa2ad;font-weight:600;width:130px">操作</th>'
+      + '</tr></thead><tbody>';
+    FILES.forEach(function(f){
+      h += '<tr>'
+        + '<td style="padding:8px 6px;border-bottom:1px solid #202430;color:#e8e8ea;word-break:break-all">' + escapeHtml(f.name) + '</td>'
+        + '<td style="padding:8px 6px;border-bottom:1px solid #202430;color:#c3c8d0">' + escapeHtml(TYPES[ext(f.name)] || '其他') + '</td>'
+        + '<td style="padding:8px 6px;border-bottom:1px solid #202430;text-align:right;color:#c3c8d0">' + fsz(f.size) + '</td>'
+        + '<td style="padding:8px 6px;border-bottom:1px solid #202430;color:#9aa2ad">' + tsStr(f.ts) + '</td>'
+        + '<td style="padding:8px 6px;border-bottom:1px solid #202430;text-align:right">'
+        +   '<a href="javascript:void 0" data-up="dl" data-id="' + f.id + '" style="color:#FF5019;font-weight:600;text-decoration:none;margin-right:10px">下载</a>'
+        +   '<a href="javascript:void 0" data-up="del" data-id="' + f.id + '" style="color:#9ca3af;text-decoration:none">删除</a>'
+        + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    listEl.innerHTML = h;
+  }
+
+  function setMsg(html){ LASTMSG = html || ''; refresh(); }
+
+  async function handleFiles(fileList){
+    var arr = Array.prototype.slice.call(fileList || []);
+    if(!arr.length) return;
+    if(!DB){ setMsg('<span style="color:#b91c1c">本机存储未就绪，无法上传。请刷新页面后重试。</span>'); return; }
+    var okN = 0, fail = [], total = usedBytes();
+    for(var i = 0; i < arr.length; i++){
+      var f = arr[i], e = ext(f.name), tp = TYPES[e];
+      if(!tp){ fail.push('「' + f.name + '」类型不支持（.' + (e || '无扩展名') + '），仅接受 pptx/docx/xlsx/pdf/mp4/png/jpg/zip/md/csv/txt 等'); continue; }
+      if(!f.size){ fail.push('「' + f.name + '」是空文件（0 字节），不予上传'); continue; }
+      if(f.size > MAX_FILE){ fail.push('「' + f.name + '」' + fsz(f.size) + ' 超过单文件上限 100 MB，未上传。可压缩、拆分或转成附件后重试'); continue; }
+      if(total + f.size > MAX_TOTAL){ fail.push('「' + f.name + '」' + fsz(f.size) + ' 会使累计达到 ' + fsz(total + f.size) + '，超过 1 GB 上限，请先删除旧文件'); continue; }
+      var meta = {id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: f.name, size: f.size, type: f.type || '', ts: Date.now()};
+      try{
+        await putFile(meta, f);
+        total += f.size; okN++;
+      }catch(err){
+        fail.push('「' + f.name + '」写入失败：' + (err && err.message ? err.message : '未知错误'));
+      }
+    }
+    FILES = await loadAll();
+    var parts = [];
+    if(okN) parts.push('<span style="color:#15803d">成功上传 ' + okN + ' 个文件，可在下方表格下载</span>');
+    if(fail.length) parts.push('<span style="color:#b91c1c">拦截 ' + fail.length + ' 个：<br>' + fail.map(escapeHtml).join('<br>') + '</span>');
+    setMsg(parts.join('<br>'));
+    toast(okN ? ('已上传 ' + okN + ' 个文件' + (fail.length ? ('，拦截 ' + fail.length + ' 个') : '')) : ('未上传：' + (fail[0] ? fail[0].replace(/「|」/g, '') : '未知原因')));
+  }
+
+  async function download(id){
+    var meta = FILES.filter(function(x){ return x.id === id; })[0];
+    if(!meta){ toast('找不到该文件记录'); return; }
+    var blob = await getBlob(id);
+    if(!blob){ setMsg('<span style="color:#b91c1c">「' + escapeHtml(meta.name) + '」在本机存储中的内容已丢失，请删除后重新上传</span>'); return; }
+    if(blob.size !== meta.size){
+      setMsg('<span style="color:#b91c1c">「' + escapeHtml(meta.name) + '」体积校验不一致：记录 ' + meta.size + ' 字节，实际 ' + blob.size + ' 字节，下载已取消</span>');
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = meta.name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} a.remove(); }, 8000);
+    setMsg('<span style="color:#15803d">已开始下载「' + escapeHtml(meta.name) + '」' + fsz(meta.size) + '（字节与记录一致）</span>');
+    toast('已开始下载 ' + meta.name);
+  }
+
+  async function remove(id){
+    var meta = FILES.filter(function(x){ return x.id === id; })[0];
+    if(!meta) return;
+    if(!window.confirm('确认删除「' + meta.name + '」？删除后不可恢复，需重新上传。')) return;
+    await delFile(id);
+    FILES = await loadAll();
+    setMsg('<span style="color:#464B55">已删除「' + escapeHtml(meta.name) + '」，释放 ' + fsz(meta.size) + '</span>');
+  }
+
+  function mount(){
+    var box = document.getElementById('v-lib');
+    if(!box || !box.classList.contains('on')) return;
+    if(box.querySelector('#up-input')) return;
+    var d = document.createElement('div');
+    d.id = 'libup';
+    d.innerHTML = panelHTML();
+    box.appendChild(d);
+    refresh();
+  }
+
+  function bind(){
+    document.addEventListener('click', function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-up]') : null;
+      if(!t) return;
+      var act = t.getAttribute('data-up');
+      if(act === 'pick'){ var inp = q('up-input'); if(inp) inp.click(); }
+      else if(act === 'dl'){ ev.preventDefault(); download(t.getAttribute('data-id')); }
+      else if(act === 'del'){ ev.preventDefault(); remove(t.getAttribute('data-id')); }
+    }, true);
+    document.addEventListener('change', function(ev){
+      var t = ev.target;
+      if(!t || t.id !== 'up-input') return;
+      var files = t.files;
+      handleFiles(files).then(function(){ try{ t.value = ''; }catch(e){} });
+    }, true);
+  }
+
+  async function init(){
+    try{ DB = await openDB(); FILES = await loadAll(); }
+    catch(e){ DB = null; FILES = []; setMsg('<span style="color:#b91c1c">本机存储不可用：' + escapeHtml(e && e.message ? e.message : '未知错误') + '。上传功能暂不可用，下载既有资料不受影响。</span>'); return; }
+    refresh();
+  }
+
+  bind();
+  init();
+  setInterval(mount, 400);
+  window.__uploadModule = {files: function(){ return FILES.slice(); }, maxFile: MAX_FILE, maxTotal: MAX_TOTAL, refresh: refresh};
+})();
+
 </script>
 </body>
 </html>
